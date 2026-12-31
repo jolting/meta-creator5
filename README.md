@@ -1,0 +1,12 @@
+# meta-creator5
+
+The Yocto build layer of [Kiln OS](https://github.com/kilnos-labs/kiln-os) for: Flashforge Creator 5 and Creator 5 Pro.
+
+- **What is here:** `meta-creator5`, with its history from [kiln-yocto](https://github.com/kilnos-labs/kiln-yocto).
+- **What is not here yet:** the printer's Klipper settings, screens, patches and docs. They are in kiln-os.
+- **Maintained by:** jolting
+
+Kiln OS v1.3.1 is built from the same files in kiln-yocto. Until the build
+uses this repository, changes still go there.
+
+Licence: GPL-3.0-or-later, see `LICENSE`.
