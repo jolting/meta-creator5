@@ -664,10 +664,15 @@ check("a capture at a new speed or with new 1x terms follows at least"
       settle_ok and short > 0)
 check("all moves inside the axis limits less the edge",
       all(rc.EDGE <= p <= 260. - rc.EDGE for mv in moves for p in mv[1][:2]))
+# ... and a motor with spots still at NAMED_NM or more names them in a line
+named = [t for t in g.said if ": still rough at " in t]
 check("per motor a sweep line, a line per 1x speed (pass 1), a line per"
       " pass and speed (passes 2, 3), a summary and how much ripple went;"
-      " then a closing line",
-      len(g.said) == 2 * (1 + rc.KNOTS + 2 * len(rc.SPEEDS) + 2) + 1
+      " then a closing line (and the rough spots named, %d)" % len(named),
+      len(g.said) - len(named)
+      == 2 * (1 + rc.KNOTS + 2 * len(rc.SPEEDS) + 2) + 1
+      and len(named) == sum(1 for spots in cal.__self__.rough.values()
+                            if spots)
       and sum("less ripple than before" in t for t in g.said) == 2
       and "SAVE_CONFIG" in g.said[-1])
 
