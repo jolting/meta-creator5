@@ -31,6 +31,8 @@ v1.3.1-rc8 are in `CHANGELOG.md`.
   - A nozzle with plastic that still measures like a clean one is asked about, and in the setup's Bed sensor way measured again after cleaning (on our printer T0 passed like that twice, 0.13 mm off).
   - A print that uses a tool without a measured height is refused, whichever tool it is. Before, only the first tool was checked.
 
+- **an install from the stick also installs the recovery system.** At the first complete start Kiln OS puts it in place of Flashforge's system, which it saves first. Until now that step ran on the AD5X only, so a new owner would have had no way to update. Tried on one Creator 5 Pro with Flashforge's system put back where a new owner has it, not with a first install from the stick.
+
 - **a dirty nozzle no longer ends the measurement on the bowl.** The page stays, says which tool couldn't be measured, and offers to clean that one and go on, to measure it again as it is, or to keep the old values. The page shows where on the nozzle something sticks out, seen from below. The tools already measured stay measured, and the run always ends with the build plate back on.
 
 - **the motor ripple calibration no longer gets stuck on one spot.** At one speed and direction it could reject every try, keep an old correction, and still report "88 % less ripple". It now tries smaller changes, then the correction of the speeds next to it, and names a spot that is still rough.

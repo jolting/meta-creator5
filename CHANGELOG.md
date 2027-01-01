@@ -10,3 +10,4 @@
 - **A Z adjust made during a print stays with its tool until the print ends.** It was lost at the next tool change.
 - **Filament commands** heat to the material's temperature, not to what the tool was last heated to.
 - **The paper test can raise a nozzle height**, not only lower it.
+- **An install from the USB stick also installs the recovery system.** It saves Flashforge's system first. Without it a new owner had no way to update.
