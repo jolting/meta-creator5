@@ -673,9 +673,14 @@ helpers[0]([150., 150., 3.05])
 check("ACCEPT replaces the height (the bowl's or any other), X/Y kept",
       mod.tool_offset(1) == (0.1, 0.2, 3.05))
 p, mod, th, err = paper({'tool_offset_t1': [0.1, 0.2, 2.99]}, 1)
-helpers[0]([150., 150., 1.2])
-check("ACCEPT below 2 mm: not saved", mod.tool_offset(1) == (0.1, 0.2, 2.99)
-      and "not saved" in p.gcode.said[-1])
+try:
+    helpers[0]([150., 150., 1.2])
+    err = None
+except Exception as e:
+    err = str(e)
+check("ACCEPT below 2 mm: not saved, and an error, so no screen takes it for"
+      " saved (%s)" % (err,), mod.tool_offset(1) == (0.1, 0.2, 2.99)
+      and err is not None and "not saved" in err)
 
 print("%d failed" % fails if fails else "all passed")
 sys.exit(1 if fails else 0)

@@ -111,7 +111,8 @@ def sections(name):
 COMMON = ["[safe_z_home]", "[gcode_macro _KILN_CARRIAGE_EMPTY]",
           "[gcode_macro G28]", "[gcode_macro PROBE]",
           "[gcode_macro PROBE_ACCURACY]", "[gcode_macro PROBE_CALIBRATE]",
-          "[gcode_macro BED_MESH_CALIBRATE]"]
+          "[gcode_macro BED_MESH_CALIBRATE]",
+          "[gcode_macro Z_OFFSET_APPLY_PROBE]"]
 check("probe-stock.cfg: the check, the probe, Z's endstop, the shared"
       " homing and guards",
       sections("probe-stock.cfg") == [
