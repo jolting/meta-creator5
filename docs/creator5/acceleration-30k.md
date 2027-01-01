@@ -64,7 +64,7 @@ or below 600 mm/s, well clear of the voltage limit, but diagonal travel is slowe
 take the acceleration part only and keep the speed limit on the toolhead, or keep both.
 
 Cost: a host-side change (a Klipper kinematics module or patch, no board firmware), logged in
-[../borrowed.md](../borrowed.md). Straight moves keep the quoted figure; diagonals don't.
+[borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md). Straight moves keep the quoted figure; diagonals don't.
 
 ## Option 2: a lower `max_accel`
 

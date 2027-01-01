@@ -30,7 +30,7 @@ those binaries are cited as facts (section 10).
   [klipper.md](klipper.md), "Deliberately not copied"), not the `recovered/` sources of
   Klipper4FlashForge/mcu-firmware, not STMicroelectronics' motor control SDK (its license allows
   ST parts only). Facts these projects found are fine, with a citation and a row in
-  [../borrowed.md](../borrowed.md).
+  [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md).
 - **A fact-based reimplementation on an open framework.** The motor control is built on
   SimpleFOC (MIT, [simplefoc/Arduino-FOC](https://github.com/simplefoc/Arduino-FOC) and
   [Arduino-FOC-drivers](https://github.com/simplefoc/Arduino-FOC-drivers)), a widely used open
@@ -56,7 +56,7 @@ those binaries are cited as facts (section 10).
   is an exit criterion below, not a later improvement.
 - **License.** The firmware is GPLv3 (Klipper's). Code may come from GPLv3/GPLv2+ projects,
   from MIT, BSD and Apache-2.0 projects with their notices (Apache-2.0 only into GPLv3 files,
-  [../borrowed.md](../borrowed.md)), never from a repository without a license.
+  [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md)), never from a repository without a license.
 - **Never brick the way back.** The chip's ROM boot loader is the recovery path (section 2.1).
   Nothing we write ever touches the option bytes, which are the only thing that could take it away.
 
@@ -286,7 +286,7 @@ review. Against writing our own from GigaDevice's user manual and Klipper's stm3
 and the stm32 files whose register layout matches the GD32H7's (to check per peripheral: GPIO and
 USART look compatible). OpenCreator's port is a reference for values known to work on this board
 (PLL settings, TCM wait states, the MPU region for DMA buffers); each value used is a fact with a
-row in [../borrowed.md](../borrowed.md). If a piece ends up the same as theirs anyway, it is
+row in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md). If a piece ends up the same as theirs anyway, it is
 taken with an `Origin:` header instead of being retyped.
 
 What the chip layer must have for stage A: clocks and power, SysTick/DWT timing (`armcm_timer`),
@@ -584,7 +584,7 @@ reset vector 0x080029E1, sha256 `ae4f1032…`; the same on a second build. About
 1 KiB stack.
 
 **How each piece works and what it rests on.** Register facts are from GigaDevice's GD32H7xx
-library V1.2.0 headers (addresses and bit positions; [../borrowed.md](../borrowed.md) "Facts"),
+library V1.2.0 headers (addresses and bit positions; [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) "Facts"),
 values from our state (a) dump ([mainboard-dump.md](mainboard-dump.md)).
 
 | Piece | How | Relies on the STM32H7 being the same? |
@@ -940,7 +940,7 @@ operation, a GPIO write, a flash read), each time with no fault, and timing move
   firmware traps it: its MPU region 0, read on the board under stock, is base 0, RASR
   0x1000873F (0x60000000-0xDFFFFFFF no access, execute never, Strongly-ordered, where the
   architecture permits no speculative data access, DDI 0403E.b §A3.5). OpenCreator's port says
-  it mirrors stock here. Sources and the reading: [../borrowed.md](../borrowed.md).
+  it mirrors stock here. Sources and the reading: [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md).
 - **Fixed** (patch `0015-stm32-Creator-5-main-board-no-access-to-the-external.patch`): the main
   board sets the same region at start-up, before the caches are on, on stage A and stage B, with
   MemManage faults on. Kiln's build now reads the same MPU state as stock (region 0, MPU_CTRL,
@@ -1141,7 +1141,7 @@ printing; ripple harmonics measured lower than with damping off on the same move
 
 ### Stage E: install and update
 
-`creator5-mcu` like the AD5X's `ad5x-mcu` ([../ad5x/mcu-flashing.md](../ad5x/mcu-flashing.md)):
+`creator5-mcu` like the AD5X's `ad5x-mcu` ([../ad5x/mcu-flashing.md](https://github.com/kilnos-labs/meta-ad5x/blob/main/docs/ad5x/mcu-flashing.md)):
 identify at every start, flash through the ROM boot loader when the version differs, stock's own
 update armed as the way back. Exit: an install from stock and a return to stock on our unit, each
 twice.
@@ -1298,7 +1298,7 @@ result here.
 | STMicroelectronics MCSDK, GigaDevice motor control demos | Nothing | ST: licensed for ST parts only; GigaDevice's: not established | Not used |
 
 The licenses marked "to confirm" are from memory and get checked on the repository itself before
-anything is taken, as [../borrowed.md](../borrowed.md) requires.
+anything is taken, as [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) requires.
 
 ## 11. Code reuse and licensing
 
@@ -1325,7 +1325,7 @@ work: its complete source is published with it, as for everything else Kiln buil
 
 Kiln's tree holds only GPLv3 files plus patch folders for its dependencies (each patch under
 the dependency's license, with an `Origin:`/`Upstream:` header as Kiln's patches have). Each
-dependency gets a row in [../borrowed.md](../borrowed.md), and the firmware's published source
+dependency gets a row in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md), and the firmware's published source
 has a third-party notices file listing them and their licenses. A review checks the notices before a stage is
 done. The GD32H7 chip layer is written to go upstream to mainline Klipper under its GPLv3; the
 motor control stays in Kiln.

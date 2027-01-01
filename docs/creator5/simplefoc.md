@@ -49,7 +49,7 @@ problems below (section 6); re-pin to the release that carries them.
 Why `klipper/mcu-deps/`: SimpleFOC is a dependency of the MCU firmware, not a Buildroot package,
 so it sits next to `klipper/mcu-patches/` rather than under `buildroot/patches/`. It is used by
 the Creator 5 only, so it needs no `shared/`/`creator5/` split
-([../../buildroot/patches/README.md](../../buildroot/patches/README.md)); if a second printer
+([../../buildroot/patches/README.md](https://github.com/kilnos-labs/kiln-os/blob/main/buildroot/patches/README.md)); if a second printer
 ever uses it, its patches move into those folders by the same rules. No SimpleFOC file is in
 Kiln's tree; checkouts go to `firmware/builds/` (ignored by git).
 

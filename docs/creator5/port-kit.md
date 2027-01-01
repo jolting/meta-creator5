@@ -9,9 +9,9 @@ repository: it is referenced, and run from its own checkout.
 
 ## What is used
 
-**The device profile.** [../../buildroot/board/creator5/device.toml](../../buildroot/board/creator5/device.toml)
+**The device profile.** [../../buildroot/board/creator5/device.toml](../../kiln-os/buildroot/board/creator5/device.toml)
 describes the Creator 5 in the kit's format, by now in Kiln's version 2 of it
-(`profile_version = 2`, [../devices.md](../devices.md)), filled from
+(`profile_version = 2`, [devices.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/devices.md)), filled from
 [hardware.md](hardware.md), [emmc-layout.md](emmc-layout.md), [stock-klipper.md](stock-klipper.md),
 [bring-up.md](bring-up.md) and `kernel-ingenic66/creator5.dts`. Check it with:
 
@@ -44,7 +44,7 @@ its output compared with this tree. Nothing of it was taken over as is:
 |---|---|
 | A separate BR2_EXTERNAL tree per printer (`external.desc` `KILN_CREATOR5`, built with `BR2_EXTERNAL=kiln-os/buildroot:this-tree`) | Kiln builds every printer from one external tree: the printer choice `BR2_KILN_PRINTER` picks the patch folders and what the packages build. A second tree splits what the packages need to know about the printer |
 | `configs/creator5_defconfig`, a stand-alone option list | A second list drifts from the AD5X's, and this one already lacks much of `ad5x_defconfig` (Kiln's Rust programs, the kernels, the system package, BusyBox and NetworkManager settings). Here `board/creator5/defconfig.fragment` holds only what is the Creator 5's and `tools/make_defconfig.py` writes the defconfig from the X2600 platform's lines, the common base and it |
-| `BR2_GLOBAL_PATCH_DIR` = `board/creator5/patches` | Kiln's patches are per printer under `buildroot/patches/` (`shared`, then the printer's), the same folders as the kernel, U-Boot and MCU series ([../../buildroot/patches/README.md](../../buildroot/patches/README.md)) |
+| `BR2_GLOBAL_PATCH_DIR` = `board/creator5/patches` | Kiln's patches are per printer under `buildroot/patches/` (`shared`, then the printer's), the same folders as the kernel, U-Boot and MCU series ([../../buildroot/patches/README.md](https://github.com/kilnos-labs/kiln-os/blob/main/buildroot/patches/README.md)) |
 | Kernel through Buildroot's `linux` package, `board/creator5/linux/creator5.{config,dts}` placeholders | Kiln's 6.6 is built by `ad5x-kernel66` with `build.sh BOARD=creator5` (the SDK tree, `chainload.ko`); the device tree and fragment are real files in `kernel-ingenic66/` |
 | `genimage.cfg`, a whole-disk image of the profile's partitions | Kiln never writes a whole disk: the first MiB holds the stock SPL, `usershare` holds the unit's own data (Wi-Fi, calibration), and updates write one slot. A whole-disk image is a risk without a use here |
 | `post-image.sh` that makes that disk image | The install bundle (`tools/make_creator5_install.sh`) holds the root image and an installer that writes one slot |

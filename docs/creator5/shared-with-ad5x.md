@@ -19,7 +19,7 @@ Three words are used throughout:
 |---|---|---|
 | Buildroot defconfig | Per printer (generated) | `buildroot/configs/ad5x_defconfig`; `creator5_defconfig` = AD5X's + `buildroot/board/creator5/defconfig.fragment` (`tools/make_defconfig.py`) |
 | Printer choice | Per printer | `BR2_KILN_PRINTER` (`buildroot/Config.in`) |
-| Root overlay, users | Shared: Kiln's overlay, the Flashforge X2600 printers', then each printer's own ([layers.md](../layers.md)); `board/common/users.table` | `buildroot/board/common/rootfs-overlay`, `buildroot/board/flashforge-x2600/rootfs-overlay`, `buildroot/board/creator5/rootfs-overlay`, `buildroot/board/common/users.table` |
+| Root overlay, users | Shared: Kiln's overlay, the Flashforge X2600 printers', then each printer's own ([layers.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/layers.md)); `board/common/users.table` | `buildroot/board/common/rootfs-overlay`, `buildroot/board/flashforge-x2600/rootfs-overlay`, `buildroot/board/creator5/rootfs-overlay`, `buildroot/board/common/users.table` |
 | Post-build | Shared + Creator 5 extra | `board/common/post-build.sh` on both, then `board/creator5/post-build.sh` |
 | Post-image | Separate | `board/ad5x/post-image.sh`, `board/creator5/post-image.sh` |
 | External packages | Shared | `buildroot/package/*`; three `.mk` files switch on `BR2_KILN_PRINTER` |
@@ -211,7 +211,7 @@ structure: a shared Flashforge X2600 `.dtsi` and a thin board file per printer.
 
 ## Start-up
 
-The 30 scripts in `init.d/` of `buildroot/package/kiln-system/`, `flashforge-x2600/` and `ad5x-system/` ([../layers.md](../layers.md)); the Creator 5's image has the first two packages' 28, not the AD5X's `S60ad5x-eboard`; its own build adds the AD5X's `S99ad5x-stock-copy`. A shared script
+The 30 scripts in `init.d/` of `buildroot/package/kiln-system/`, `flashforge-x2600/` and `ad5x-system/` ([layers.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/layers.md)); the Creator 5's image has the first two packages' 28, not the AD5X's `S60ad5x-eboard`; its own build adds the AD5X's `S99ad5x-stock-copy`. A shared script
 that is the AD5X's alone for now (`S99ad5x-install-recovery`) sources `lib/printer.sh` and ends
 early with `ad5x_only NAME "$1" || exit 0`. On the AD5X the gate returns at once and prints
 nothing. `docs/creator5/start-scripts.md` has the
@@ -223,7 +223,7 @@ script-by-script reasons.
 | AD5X-only, not in the Creator 5's image (1) | `S60ad5x-eboard` |
 | On both (5) | `S00ad5x-kernel`, `S01ad5x-tryboot`, `S99ad5x-booted`, `S99ad5x-stock-copy`, `S99ad5x-update-recovery`: the boot slots, the recovery OS and the copy of stock; what differs comes from the printer's `device.toml` |
 | Partly gated (1) | `S07ad5x-board`: PC11 heartbeat and stock tools AD5X-only (hooks in its `lib/board.sh`, `ad5x-system`); logo and backlight on both |
-| Device mode (1) | `S68ad5x-update-agent` (gate `kiln_root_agent`): in full on the AD5X; on the Creator 5 (`[kiln] root_agent = true`) its device mode only: plugin root scripts, Moonraker's restart for plugins, an update's install (off until the owner turns it on) ([../devices.md](../devices.md) "Root agent", [plugins.md](plugins.md)) |
+| Device mode (1) | `S68ad5x-update-agent` (gate `kiln_root_agent`): in full on the AD5X; on the Creator 5 (`[kiln] root_agent = true`) its device mode only: plugin root scripts, Moonraker's restart for plugins, an update's install (off until the owner turns it on) ([devices.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/devices.md) "Root agent", [plugins.md](plugins.md)) |
 | AD5X-only, not gated (1) | `S06ad5x-modules`: the recovery OS installs it unchanged; does nothing on Kiln's kernel |
 | Shared, AD5X steps gated (1) | `S05ad5x-data`: the Creator 5's own steps are `S05kiln-data` |
 | Shared (19) | `S02ad5x-logo`, `S04ad5x-memory`, `S05ad5x-watchdog`, `S06ad5x-early-hooks`, `S35ad5x-sound` (the buzzer, PC12 / PWM 13 on both), `S40ad5x-network`, `S41ad5x-eth`, `S42ad5x-wifi`, `S46ad5x-wifi-log`, `S51ad5x-clock`, `S61ad5x-web`, `S61klipper`, `S62moonraker`, `S63nginx`, `S64ad5x-camera`, `S65ad5x-screen`, `S66ad5x-fluidd-defaults`, `S69ad5x-plugin-boot`, `S70helixscreen` |

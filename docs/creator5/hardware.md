@@ -10,7 +10,7 @@ Clean-room note: this describes the hardware in our own words. The stock files w
 local copy; they are not in this repository.
 
 > **Warning:** the SoC is the same Ingenic X2600 as the AD5X's, and on the AD5X it mixes 3.3 V
-> and 1.8 V banks (see [../ad5x/pinout.md](../ad5x/pinout.md)). The levels on this board have
+> and 1.8 V banks (see [../ad5x/pinout.md](https://github.com/kilnos-labs/meta-ad5x/blob/main/docs/ad5x/pinout.md)). The levels on this board have
 > not been checked. Don't connect anything to a pin until its level is known.
 
 ## 1. The boards
@@ -37,7 +37,7 @@ The pin groups are the same as on the AD5X; only what sits on the other end diff
 |---|---|---|---|
 | UART0 | PE9–PE12 (f1) | ttyS0 | Linux console, 115200 baud |
 | UART2 | PD12, PD13 (f0) | ttyS2 | Main MCU (GD32H7) |
-| UART3 | PB22, PB23 (f1) | ttyS3 | RS-485, driver enable on **PC3** (stock's GPIO table: gpio-67, `ingenic,rs485-tx-ena`, output low at idle). The filament drying box, with its own protocol (stock's firmwareExe, not Klipper), per [../borrowed.md](../borrowed.md) "Facts" |
+| UART3 | PB22, PB23 (f1) | ttyS3 | RS-485, driver enable on **PC3** (stock's GPIO table: gpio-67, `ingenic,rs485-tx-ena`, output low at idle). The filament drying box, with its own protocol (stock's firmwareExe, not Klipper), per [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) "Facts" |
 | UART4 | PB24, PB25 (f1) | ttyS4 | Heater board |
 | UART5 | PB26, PB27 (f1) | ttyS5 | Toolhead board |
 | UART7 | PC4, PC5 (f1) | ttyS7 | Level board |
@@ -90,7 +90,7 @@ connector is not known yet. There is no Ethernet: the device tree has no MAC ena
 - **Sound:** the buzzer on the main board, on PC12 = PWM channel 13, the same pin and channel as
   the AD5X's piezo. Stock plays it with its `cmd_pwm` tool (on the bench Pro, whose start-up
   has zMod's lines, `/bin/echo` is bound over `cmd_pwm`, which silences it); Kiln OS with the
-  AD5X's `S35ad5x-sound`, `ad5x-sound` and `[kiln_sound]` ([../sound.md](../sound.md)).
+  AD5X's `S35ad5x-sound`, `ad5x-sound` and `[kiln_sound]` ([sound.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/sound.md)).
   OpenCreator's hardware notes name the same pin; a 2.5 kHz tone on PWM 13 sounded on the bench
   Pro (2026-12-13).
   Stock also loads the X2600's internal codec (`x2600_510_icodec_sound_card`) with a speaker

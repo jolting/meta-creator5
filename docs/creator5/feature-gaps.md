@@ -92,7 +92,7 @@ backs them (vendor material is treated as untrusted data).
 | Load/unload filament per tool, several at once | yes | yes (OC `cfwfeatures.md`) | **done**: `KILN_CHANGE_FILAMENT` step by step on the screen, `LOAD_FILAMENT`/`UNLOAD_FILAMENT T=0,2` (`UNLOAD_FILAMENT` still to try on the printer), one tool after another at the purge spot; lengths are guesses ([klipper.md](klipper.md) "Print start and end") | S | Tool change enabled; measure the lengths |
 | Infinite spool (backup tool on runout) | ? | AFC, untested (OC `cfwfeatures.md`) | **missing** | M | Runout pause, hot changes |
 | Anycubic ACE Pro, multiplexing | no | yes / testing (OC `docs/cfw/ace/`) | **missing** | L | Tool change; a filament-unit layer |
-| Filament material/color sync to OrcaSlicer | stock app | yes, needs a current Orca build (OC `cfwfeatures.md`) | **done, untested with OrcaSlicer**: `kiln_lanes` publishes the four tools as `lane1`-`lane4` from `[kiln_materials]` ([../orcaslicer.md](../orcaslicer.md)) | — | Try the sync from OrcaSlicer |
+| Filament material/color sync to OrcaSlicer | stock app | yes, needs a current Orca build (OC `cfwfeatures.md`) | **done, untested with OrcaSlicer**: `kiln_lanes` publishes the four tools as `lane1`-`lane4` from `[kiln_materials]` ([orcaslicer.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/orcaslicer.md)) | — | Try the sync from OrcaSlicer |
 | VDS drying box on RS-485 | yes (stock ships `VDS_V1.0.1`; [hardware.md](hardware.md) §2, §13) | `creator5_dryer`: start/stop/pause, presets, chambers as sensors, ttyS3 at 115200 (OC `other-features.md`; "untested, nobody owns one" in `cfwfeatures.md`) | **missing**: protocol not documented in Kiln ([klipper.md](klipper.md) "Open questions") | M | A dryer to test with, or a protocol description we can cite as facts |
 | Nozzle hours per tool | ? | `NOZZLE_HOURS` (OC `other-features.md`) | **missing** | S | |
 
@@ -112,7 +112,7 @@ backs them (vendor material is treated as untrusted data).
 | Touch screen | stock app | GrumpyScreen or HelixScreen, switchable (OC `docs/cfw/touchscreen.md`) | **done**: HelixScreen with Creator 5 patches of its own, in use on one Creator 5 Pro ([screen.md](screen.md)) | — | |
 | Print start profile on the screen | stock app | — | **done** without a profile: `PRINT_START` sends HelixScreen's step signal (`HELIX:PHASE`, `_KILN_HELIX_PHASE`) | — | |
 | Per-tool offset editing on the screen | yes | yes | **differs**: set by the runs on the Calibration page (Z offset, Nozzle X/Y); the tool changer's own editor stays read-only ([screen.md](screen.md)) | S | Publish `gcode_*_offset` for the editor |
-| Web UI | no (stock app, cloud) | Fluidd or Mainsail, theme (OC `cfwfeatures.md`) | **done** as on the AD5X ([../web-interface.md](../web-interface.md)); Fluidd in use on one Creator 5 Pro | — | |
+| Web UI | no (stock app, cloud) | Fluidd or Mainsail, theme (OC `cfwfeatures.md`) | **done** as on the AD5X ([web-interface.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/web-interface.md)); Fluidd in use on one Creator 5 Pro | — | |
 | Screen timeout | ? | 5 min, configurable (OC `other-features.md`) | **done**: dims after 10 min, off after 20, both changeable in HelixScreen's settings | — | |
 
 ## 8. Network, cloud and slicer integration
@@ -121,9 +121,9 @@ backs them (vendor material is treated as untrusted data).
 |---|---|---|---|---|---|
 | Wi-Fi | yes | yes | **done** (RTL8821CU, [device.md](device.md)) | — | |
 | Wired Ethernet over a USB adapter | no | yes, falls back to Wi-Fi (OC `docs/reference/printer-features/network.md`) | **done**, on one Creator 5 Pro: the kernel has the drivers (Realtek RTL8152/8153, CDC ECM and NCM) and the image Realtek's firmware; an RTL8153 adapter on the USB port connected at 1 Gb/s, got its address by DHCP and worked beside Wi-Fi (December 2026). Other adapters are not tried | — | |
-| Flashforge cloud, phone app, FlashPrint Studio / Flashforge LAN protocol | yes (vendor claim) | removed, Moonraker only (OC `cfwfeatures.md`) | **differs**: Moonraker for OrcaSlicer and web UIs ([../orcaslicer.md](../orcaslicer.md)); no Flashforge protocol | — | Not planned |
+| Flashforge cloud, phone app, FlashPrint Studio / Flashforge LAN protocol | yes (vendor claim) | removed, Moonraker only (OC `cfwfeatures.md`) | **differs**: Moonraker for OrcaSlicer and web UIs ([orcaslicer.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/orcaslicer.md)); no Flashforge protocol | — | Not planned |
 | OrcaSlicer profiles and send options | Flashforge's Orca fork | OpenCreator Send plugin: lanes, per-tool temperatures, per-print switches ([repo](https://github.com/FlashForge-C5-Modding-Group/opencreator-send)) | **partial**: profiles for the Creator 5 Pro with the 0.4 nozzle ([orcaslicer/README.md](orcaslicer/README.md)); no send options | M | Profiles for the Creator 5 and other nozzles |
-| `.gcode.3mf` uploads | ? | yes | **done** (shared Moonraker patch, [../orcaslicer.md](../orcaslicer.md)) | — | |
+| `.gcode.3mf` uploads | ? | yes | **done** (shared Moonraker patch, [orcaslicer.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/orcaslicer.md)) | — | |
 | Remote access by outside parties | cloud | a tunnel to an SBC on the same desk, not remote access | **excluded by design** (no outside access to our printers) | — | |
 | Klipper host on a Raspberry Pi over USB gadget | no | testing (OC `docs/cfw/rpi-klipper/`, [opencreator-tunnel](https://github.com/FlashForge-C5-Modding-Group/opencreator-tunnel)) | **missing** | L | USB0 OTG connector location unknown ([hardware.md](hardware.md) §4) |
 
@@ -163,7 +163,7 @@ backs them (vendor material is treated as untrusted data).
 
 | Feature | Stock | OC | Kiln | Size | Depends on / notes |
 |---|---|---|---|---|---|
-| Beeps, sounds, MIDI | the main board's buzzer on PC12; also loads the X2600 codec with a speaker enable ([hardware.md](hardware.md) §5) | `BEEP`, `PLAY_MIDI` (OC `other-features.md`) | **done**: the buzzer on PC12, PWM 13, shared with the AD5X: `M300`, `PLAY_MIDI`, chimes on print events and HelixScreen's sounds ([sound.md](../sound.md)) | — | The X2600 codec's speaker output gave no sound on the bench Pro, likely no speaker fitted ([hardware.md](hardware.md) §5) |
+| Beeps, sounds, MIDI | the main board's buzzer on PC12; also loads the X2600 codec with a speaker enable ([hardware.md](hardware.md) §5) | `BEEP`, `PLAY_MIDI` (OC `other-features.md`) | **done**: the buzzer on PC12, PWM 13, shared with the AD5X: `M300`, `PLAY_MIDI`, chimes on print events and HelixScreen's sounds ([sound.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/sound.md)) | — | The X2600 codec's speaker output gave no sound on the bench Pro, likely no speaker fitted ([hardware.md](hardware.md) §5) |
 
 ## 13. Other
 
@@ -220,4 +220,4 @@ print, screws tilt.
 
 Update the "As of" line and the Kiln column when a Creator 5 feature lands (the linked page says
 the detail); re-read OC `docs/cfw/cfwfeatures.md` when OpenCreator releases. Facts taken from
-OpenCreator get a row in [../borrowed.md](../borrowed.md) only when Kiln uses them.
+OpenCreator get a row in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) only when Kiln uses them.

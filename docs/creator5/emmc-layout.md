@@ -1,7 +1,7 @@
 # Creator 5 eMMC layout and boot chain
 
 The stock partitions, how stock boots, and how it takes updates. The AD5X's equivalent is
-[../boot-slots.md](../boot-slots.md); the two are built the same way.
+[boot-slots.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/boot-slots.md); the two are built the same way.
 
 ## The eMMC
 
@@ -45,7 +45,7 @@ The partitions end at 7070 MiB; the remaining 51 GiB of the eMMC are not partiti
    update, flashes MCUs that have an update flag, and starts the stock app.
 
 This is the same scheme as the AD5X's stock system, and Kiln OS's A/B design and recovery
-([../boot-slots.md](../boot-slots.md), [../recovery-os.md](../recovery-os.md)) are built on it.
+([boot-slots.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/boot-slots.md), [recovery-os.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/recovery-os.md)) are built on it.
 
 ## How stock takes updates
 
@@ -53,7 +53,7 @@ At every start, `app_startup.sh` mounts a USB stick (the first FAT partition tha
 looks for `Creator5Pro-*.tgz`. It unpacks the newest one to `/usr/data/update` and runs its
 `runFirmwareExe.sh` with the machine name `Creator5Pro` and product ID `0029`. A
 `runFirmwareExe.sh` at the top of the stick is run directly. This is how Kiln OS installs from
-stock on the AD5X ([../install.md](../install.md)), so the same route is open here.
+stock on the AD5X ([install.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/install.md)), so the same route is open here.
 
 ## The backup
 

@@ -2,7 +2,7 @@
 
 The stock Klipper configuration, the modules Flashforge adds to Klipper, and what each needs on
 mainline Klipper. Pins are in [hardware.md](hardware.md). The AD5X's version of this page is
-[../ad5x/klipper-fork-diff.md](../ad5x/klipper-fork-diff.md).
+[../ad5x/klipper-fork-diff.md](https://github.com/kilnos-labs/meta-ad5x/blob/main/docs/ad5x/klipper-fork-diff.md).
 
 Clean-room note: this describes behaviour in our own words. The stock files were read on a
 local copy; they are not in this repository.
@@ -69,7 +69,7 @@ to within 0.1 mm.
 
 The docks are side by side along Y, about 50 mm apart, at the far end of X; the values are
 calibrated per printer (OpenCreator's nominal ones are 1-2 mm off on this unit:
-[../borrowed.md](../borrowed.md), "Facts"). The same file holds `x/y/z_station_pos` (28.067,
+[borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md), "Facts"). The same file holds `x/y/z_station_pos` (28.067,
 213.872, -1.808 on this unit) and the tools' `t0`-`t3_offset_x/y/z`.
 
 **The dock wall** (photos of the unit, empty docks and T3 docked, 2026-12-19). The four docks
@@ -205,4 +205,4 @@ reset into its ROM bootloader ("Reboot board to isp", then erase and write from 
 and a serial bootloader answering on the three small boards. OpenCreator describes it as
 Flashforge's boot stage, which the boards sit in after every reset until released. Kiln's firmware for the three small boards, and how
 Kiln OS updates all four boards at its start (the AD5X's way,
-[../ad5x/mcu-flashing.md](../ad5x/mcu-flashing.md)), is in [board-firmware.md](board-firmware.md).
+[../ad5x/mcu-flashing.md](https://github.com/kilnos-labs/meta-ad5x/blob/main/docs/ad5x/mcu-flashing.md)), is in [board-firmware.md](board-firmware.md).

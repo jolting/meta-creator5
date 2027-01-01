@@ -6,15 +6,15 @@ end have not been run as a whole.
 
 The plugin system is the AD5X's, unchanged: the same plugin manager (`ad5x_plugins.py`), the same
 plugin API (1.31), the same catalog and the same root scripts and Moonraker parts
-([../plugins.md](../plugins.md), [../plugin-api.md](../plugin-api.md)). The Creator 5 conforms
+([plugins.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/plugins.md), [plugin-api.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/plugin-api.md)). The Creator 5 conforms
 to it; no interface changed for it.
 
 ## What was missing, and what does it now
 
 | Piece | Before | Now |
 |---|---|---|
-| Klipper's plugin manager | Kiln's core `kiln.cfg` was already in the Creator 5's `printer.cfg`, but `device.toml` named `ad5x_plugins` as the plugin object | `[kiln_plugins]` and the `plugins-active.cfg` include come from Kiln's core `/usr/share/kiln/klipper/kiln.cfg` (`klipper/common/kiln.cfg`), which `printer.cfg` includes after `creator5.cfg` and the hardware found at start, as on every printer but the AD5X ([../devices.md](../devices.md) "Klipper config"). Kiln's name for the AD5X's `[ad5x_plugins]` (`klipper/common/extras/kiln_plugins.py`, [../devices.md](../devices.md) "Kiln names"), so Klipper has `printer.kiln_plugins` only. `creator5.cfg` has no section of its own (two would clash) |
-| Root update agent (`S68ad5x-update-agent`) | AD5X-only: ended at once, so a plugin's root scripts timed out (`ENABLE_PLUGIN ... ROOT=1` waited 6 minutes) and Moonraker was never restarted after a plugin switch | Its device mode, as on the Neptune 4 Max (`device.toml` `[kiln] root_agent = true`, [../devices.md](../devices.md) "Root agent"): a plugin's root scripts, Moonraker's restart for plugins, and an update's install where the image has the installer and the owner turned it on ([recovery-os.md](recovery-os.md), "Updates"). None of the AD5X's requests run there and the Rust `kiln-agent` doesn't start. Moonraker's service, reboot and shutdown requests, the web UI and kiln-host switches and the screen's requests stay unanswered (503 after Moonraker's wait) |
+| Klipper's plugin manager | Kiln's core `kiln.cfg` was already in the Creator 5's `printer.cfg`, but `device.toml` named `ad5x_plugins` as the plugin object | `[kiln_plugins]` and the `plugins-active.cfg` include come from Kiln's core `/usr/share/kiln/klipper/kiln.cfg` (`klipper/common/kiln.cfg`), which `printer.cfg` includes after `creator5.cfg` and the hardware found at start, as on every printer but the AD5X ([devices.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/devices.md) "Klipper config"). Kiln's name for the AD5X's `[ad5x_plugins]` (`klipper/common/extras/kiln_plugins.py`, [devices.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/devices.md) "Kiln names"), so Klipper has `printer.kiln_plugins` only. `creator5.cfg` has no section of its own (two would clash) |
+| Root update agent (`S68ad5x-update-agent`) | AD5X-only: ended at once, so a plugin's root scripts timed out (`ENABLE_PLUGIN ... ROOT=1` waited 6 minutes) and Moonraker was never restarted after a plugin switch | Its device mode, as on the Neptune 4 Max (`device.toml` `[kiln] root_agent = true`, [devices.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/devices.md) "Root agent"): a plugin's root scripts, Moonraker's restart for plugins, and an update's install where the image has the installer and the owner turned it on ([recovery-os.md](recovery-os.md), "Updates"). None of the AD5X's requests run there and the Rust `kiln-agent` doesn't start. Moonraker's service, reboot and shutdown requests, the web UI and kiln-host switches and the screen's requests stay unanswered (503 after Moonraker's wait) |
 | Bring-up stick (`kernel-ingenic66/creator5/kiln-pre-init.sh`) | Stubbed `S68ad5x-update-agent` on every image | Leaves it to an image with the device mode's marker (`/usr/lib/kiln/device/root-agent`, never in the AD5X's image); any other image still gets the stub |
 | `device.toml` | `[kiln] plugin_object = "ad5x_plugins"`, port stage `plugins = "todo"`, `update_agent` with `kiln-agent` | `root_agent = true`, `plugin_object = "kiln_plugins"`, `plugins = "in-progress"`, `update_agent` the device mode ([device.md](device.md)) |
 
@@ -22,7 +22,7 @@ Already shared and unchanged, so the Creator 5 had them before this:
 
 - which plugins fit the printer: `/etc/kiln/device.json` from `buildroot/board/creator5/device.toml`
   (`compatible` `flashforge,creator5`, its features) and the feature registry, read by the plugin
-  manager (plugin API 1.22, [../plugin-api.md](../plugin-api.md) "Which printers");
+  manager (plugin API 1.22, [plugin-api.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/plugin-api.md) "Which printers");
 - `S61klipper` writes `plugins-active.cfg` before Klipper starts and `S62moonraker` the plugins'
   Moonraker list before Moonraker starts (both through `ad5x_plugins.py`); a missing
   `plugins.cfg` is no plugins, and `ENABLE_PLUGIN` writes the file;
@@ -53,7 +53,7 @@ over both. The Creator 5's first-boot `printer.cfg` has the `kiln.cfg` line; an 
 an older `printer.cfg` of their own adds `[include /usr/share/kiln/klipper/kiln.cfg]` before
 `unit.cfg`. The Creator 5 has no `macros/` folder and no `local.cfg` yet.
 
-[../plugin-api.md](../plugin-api.md) "What every printer config provides" lists what a plugin
+[plugin-api.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/plugin-api.md) "What every printer config provides" lists what a plugin
 may rely on. The Creator 5's config has `extruder`, `heater_bed`, `pause_resume`,
 `idle_timeout`, `save_variables`, `respond`, `exclude_object`, `display_status`,
 `virtual_sdcard` (so `print_stats` too), `PRINT_START` / `PRINT_END`
@@ -81,7 +81,7 @@ them on the Creator 5's `device.json` (`tools/test_plugins_creator5.py` checks t
 
 A plugin author makes a plugin for the Creator 5 by naming it in `plugin.json` (`"devices":
 ["flashforge,creator5"]`, or `["*"]` with the `hardware` it needs) with `"requires_os": "1.22"`
-or later ([../plugin-api.md](../plugin-api.md) "Which printers"); `tools/check_plugin.py`
+or later ([plugin-api.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/plugin-api.md) "Which printers"); `tools/check_plugin.py`
 checks the names. Plugins themselves were not changed for this (they are released from their
 own repositories).
 

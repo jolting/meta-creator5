@@ -1,7 +1,7 @@
 # Kiln OS's start-up scripts on the Creator 5
 
 The Creator 5 image (`creator5_defconfig`) has the same start-up scripts as the AD5X
-(`init.d/` of `buildroot/package/kiln-system/`, `flashforge-x2600/` and `ad5x-system/`; [../layers.md](../layers.md)). Many of them were written for the AD5X alone: its
+(`init.d/` of `buildroot/package/kiln-system/`, `flashforge-x2600/` and `ad5x-system/`; [layers.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/layers.md)). Many of them were written for the AD5X alone: its
 boot slots and boot flag, the chainload from Flashforge's 5.10 kernel, the recovery OS
 installers, the update agent, its boards and pins. This page says, script by script, which ones
 run on the Creator 5, which do nothing there, and what each still needs for an installed
@@ -10,7 +10,7 @@ Creator 5.
 ## How a script knows the printer
 
 Mostly it doesn't need to: each printer's image has only its own packages
-([../layers.md](../layers.md)). `ad5x-system`'s scripts are only in the AD5X's image, but for
+([layers.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/layers.md)). `ad5x-system`'s scripts are only in the AD5X's image, but for
 `S99ad5x-stock-copy`, which the Creator 5's build installs too; `flashforge-x2600`'s slot scripts (`S00ad5x-kernel`,
 `S01ad5x-tryboot`, `S99ad5x-booted`, `S99ad5x-update-recovery`) run on every Flashforge X2600
 printer and take what differs from the printer's description (`device.toml`: `chainload.conf`,
@@ -63,7 +63,7 @@ runs Kiln OS from its own eMMC (not from the bring-up stick) would need.
 | `S06ad5x-early-hooks` | Shared | None; no hooks run without an installed slot | Nothing |
 | `S06ad5x-modules` | AD5X-only, **not gated** | Flashforge's AD5X modules and touch parameters, on 5.10 only | Not gated because the recovery OS installs it (above). It does nothing on Kiln's kernel; a Creator 5 never runs Kiln OS on 5.10 (S00) |
 | `S07ad5x-board` | **Partly** | **PC11 heartbeat** (on the Creator 5 PC11 is an active-low GPIO regulator stock leaves off, PC11 high; hardware.md): AD5X only. Stock's `cmd_*` tools on 5.10: AD5X only. Both are hooks in the AD5X's `lib/board.sh` (`ad5x-system`); without it no heartbeat, and nothing on 5.10. Logo and backlight: shared | The logo for 480x800 (`ad5x-fb-show` draws at the framebuffer's size but refuses a landscape picture on the turned portrait panel, so nothing is drawn now; the backlight still comes on) |
-| `S35ad5x-sound` | Shared | The buzzer on PC12, PWM channel 13: the AD5X's piezo, the Creator 5's main-board buzzer | Nothing ([../sound.md](../sound.md), "The Creator 5") |
+| `S35ad5x-sound` | Shared | The buzzer on PC12, PWM channel 13: the AD5X's piezo, the Creator 5's main-board buzzer | Nothing ([sound.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/sound.md), "The Creator 5") |
 | `S40ad5x-network` | Shared | MAC and saved Wi-Fi from `usershare` (same names on the Creator 5) | Check `usershare`'s `/MAC` and `wifi/` on the Creator 5 |
 | `S41ad5x-eth` | Shared | `eth0` (the Creator 5 has none: nothing happens); also in the recovery OS | Nothing |
 | `S42ad5x-wifi` | Shared | Stock's Wi-Fi from `usershare`; also in the recovery OS | Nothing |
@@ -77,7 +77,7 @@ runs Kiln OS from its own eMMC (not from the bring-up stick) would need.
 | `S64ad5x-camera` | Shared | None (USB UVC, as on the Creator 5) | Nothing |
 | `S65ad5x-screen` | Shared | `/dev/fb0` | Nothing |
 | `S66ad5x-fluidd-defaults` | Shared | The macro list, from each printer's overlay (`fluidd-macros.json`) | Done: its own list, with a Tools group (`T0` to `T3`) |
-| `S68ad5x-update-agent` | **AD5X-only**, device mode on the Creator 5 | On the AD5X: Kiln OS updates into the slots (**eMMC writes**), boot flag (boot recovery, return to stock), kernel retry, Extended memory, **IFS firmware flashing**. On the Creator 5 (`device.toml` `[kiln] root_agent = true`, gate `kiln_root_agent`): its device mode only, a plugin's root scripts, Moonraker's restart for plugins and, with the owner's switch, an update's install by `/usr/lib/kiln/device/os-update` ([recovery-os.md](recovery-os.md)), none of the AD5X's requests run ([../devices.md](../devices.md), "Root agent") | The other requests (services, reboot and shutdown, web UI, kiln-host, the screen's) still go unanswered (503 after Moonraker's wait) |
+| `S68ad5x-update-agent` | **AD5X-only**, device mode on the Creator 5 | On the AD5X: Kiln OS updates into the slots (**eMMC writes**), boot flag (boot recovery, return to stock), kernel retry, Extended memory, **IFS firmware flashing**. On the Creator 5 (`device.toml` `[kiln] root_agent = true`, gate `kiln_root_agent`): its device mode only, a plugin's root scripts, Moonraker's restart for plugins and, with the owner's switch, an update's install by `/usr/lib/kiln/device/os-update` ([recovery-os.md](recovery-os.md)), none of the AD5X's requests run ([devices.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/devices.md), "Root agent") | The other requests (services, reboot and shutdown, web UI, kiln-host, the screen's) still go unanswered (503 after Moonraker's wait) |
 | `S69ad5x-plugin-boot` | Shared | Waits for `S99ad5x-booted` only on an installed slot | Nothing |
 | `S70helixscreen` | Shared | Waits for `/dev/fb0` | Nothing (touch fit off by `VERSION_CODENAME`) |
 | `S99ad5x-booted` | Shared | Clearing the state of Kiln's U-Boot in `ota`. On both: **writes the boot flag** back to this slot, `/run/ad5x-booted`, a copy of the first MiB (Flashforge's SPL), start records on `userdata` | Done (`device.toml` `confirm = "ssh"`) |
@@ -181,7 +181,7 @@ scripts and Moonraker's restarts.
   printer only with the device mode's marker.
 
 `tools/test_plugin_root.sh --device` runs the agent's device mode with a plugin's root scripts
-and Moonraker's restart ([../devices.md](../devices.md), "Root agent").
+and Moonraker's restart ([devices.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/devices.md), "Root agent").
 
 `tools/test_printer_sh.py` (Python 3 and a POSIX shell; not as root) checks `printer.sh`
 against its copy from before `KILN_CODENAME` and `kiln_creator5`

@@ -19,7 +19,7 @@ OS on the Creator 5 is experimental: one Creator 5 Pro prints with it ([README.m
 [FlashForge-C5-Modding-Group/kalico](https://github.com/FlashForge-C5-Modding-Group/kalico),
 branch `something` at `a369eaad` (2026-12-07, `git describe`: `v2026.12.00-214-ga369eaad`).
 Paths below marked "OC" are in that tree, at that commit. The facts from OpenCreator's
-documentation site are the ones [../borrowed.md](../borrowed.md) lists, with its dates. The
+documentation site are the ones [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) lists, with its dates. The
 [OpenCreator repository](https://github.com/FlashForge-C5-Modding-Group/OpenCreator) itself (its
 installer and system files) was not read for this page, so nothing here describes them beyond
 what the Kalico tree says about them.
@@ -32,7 +32,7 @@ shown that every board in it, the main board with its motor control included, ca
 built from Klipper's sources, and it had worked out and written down how the hardware is put
 together. Much of what Kiln's Creator 5 docs say about the hardware starts from there.
 
-What Kiln OS uses, each listed with its source in [../borrowed.md](../borrowed.md) "Facts":
+What Kiln OS uses, each listed with its source in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) "Facts":
 
 - **Which chip is where.** The main board's GD32H737VGT6 (OC `src/stm32/Kconfig`,
   `MACH_GD32H737VGT6`), the N32G455 on the toolhead and heater boards, and the N32G430 on the level
@@ -64,7 +64,7 @@ What Kiln OS uses, each listed with its source in [../borrowed.md](../borrowed.m
   start-up code fits a Klipper build ([simplefoc.md](simplefoc.md) §4).
 
 Kiln OS takes facts from OpenCreator, not code; each one is a row in
-[../borrowed.md](../borrowed.md), with whether we have checked it on our own unit yet. Most of
+[borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md), with whether we have checked it on our own unit yet. Most of
 them we haven't: until we do, OpenCreator's work is what they rest on.
 
 ## The core difference
@@ -100,14 +100,14 @@ says; the only printer it was tried on is one Creator 5 Pro.
 
 | Topic | OpenCreator | Kiln OS |
 |---|---|---|
-| Where printer code lives | Creator 5 changes in Klipper's core files, among them `src/sched.c`, `src/stepper.c`, `src/basecmd.c` (move pool of 4096 for every board), `klippy/gcode.py`, `klippy/toolhead.py`, `klippy/stepper.py`, `klippy/extras/gcode_move.py`, `klippy/extras/virtual_sdcard.py`, `klippy/extras/tmc.py`, `klippy/extras/homing.py` | Mainline's core unchanged apart from the shared patches and four Creator 5 host patches (a sensor for `probe_eddy_current` from a module, the GD32H7's temperature, the homing sync's timeout extension sent at once, Kalico's `limited_corexy`); Creator 5 code in its own modules and patch folders (`klipper/creator5/extras/`, `buildroot/patches/creator5/`, `klipper/mcu-patches/creator5/`), kept out of the AD5X image ([klipper.md](klipper.md) "Layout", [../../buildroot/patches/README.md](../../buildroot/patches/README.md)) |
+| Where printer code lives | Creator 5 changes in Klipper's core files, among them `src/sched.c`, `src/stepper.c`, `src/basecmd.c` (move pool of 4096 for every board), `klippy/gcode.py`, `klippy/toolhead.py`, `klippy/stepper.py`, `klippy/extras/gcode_move.py`, `klippy/extras/virtual_sdcard.py`, `klippy/extras/tmc.py`, `klippy/extras/homing.py` | Mainline's core unchanged apart from the shared patches and four Creator 5 host patches (a sensor for `probe_eddy_current` from a module, the GD32H7's temperature, the homing sync's timeout extension sent at once, Kalico's `limited_corexy`); Creator 5 code in its own modules and patch folders (`klipper/creator5/extras/`, `buildroot/patches/creator5/`, `klipper/mcu-patches/creator5/`), kept out of the AD5X image ([klipper.md](klipper.md) "Layout", [../../buildroot/patches/README.md](https://github.com/kilnos-labs/kiln-os/blob/main/buildroot/patches/README.md)) |
 | Main board motor control | Follows stock's motor library and its parameters (OC `src/c5_mclib.c`, `klippy/extras/mclib.py`); adds feedforward (off by default), a current bandwidth setting and ripple correction (OC `docs/Creator5_Motor_Tuning.md`, `klippy/extras/mclib_ripple.py`) | SimpleFOC as a pinned dependency, with Kiln's own power stage, supervisor and commands: X and Y open loop at low speed and closed loop above about 100 mm/s, Z open loop, with a ripple correction per motor (`MOTOR_RIPPLE_CALIBRATE`). In use on one Creator 5 Pro ([stepglue.md](stepglue.md), [stagec.md](stagec.md), [simplefoc.md](simplefoc.md)) |
 | A hung or faulted main board | Its firmware runs the GD32's watchdog (OC `src/stm32/gd32h7_watchdog.c`); its CPU fault handlers turn the motor PWM off and leave the board to the watchdog, and a stalled main loop is reported to the host (OC `src/stm32/c5_mainboardgd_fault.c`); a shutdown turns the motor PWM off (`c5_mainboardgd_shutdown` in OC `src/stm32/c5_mainboardgd.c`) | Kiln's own firmware runs the GD32's watchdog too; a shutdown and its CPU fault handlers turn the motor PWM off, and after a fault the watchdog resets the board. Kiln's host also pulses NRST when Klipper loses the main board (about 5 s), at most once per 30 s, and once at every start; `MAINBOARD_RESET` by hand. The planned tests of these paths on the printer are still open ([mainboard-firmware.md](mainboard-firmware.md) "Stage A status", "Stage S") |
 | Motor current limits | `run_current` and `MCLIB_SET_CURRENT` accept up to 4 A (`MAX_CURRENT` in OC `klippy/extras/mclib.py`) | `creator5_motor` caps run current at 2.0 A for X and Y, 1.2 A for Z, at config and at run time (`MOTOR_SET_CURRENT`); the firmware checks its own limit too ([klipper.md](klipper.md), [mainboard-firmware.md](mainboard-firmware.md) §4.4) |
 | Late timers ("Timer too close") | A timer scheduled in the past runs 2 µs later instead of shutting the board down; the count is reported at most once a second (OC `src/sched.c`, `late_timer_task`). This is in the shared scheduler, so it applies to every board built from the tree | Mainline's behavior on the boards Kiln builds: "Timer too close" shuts the board down. The stock main board firmware moves a late output request 5 ms ahead ([klipper.md](klipper.md) "The main board limits", [board-firmware.md](board-firmware.md) §4) |
-| Probing errors | `probing_move` gains two options (OC `klippy/extras/homing.py`): `safe_mode` returns a position of 9999 instead of raising a probing error (off by default), and `rase=False` turns off "Probe triggered prior to movement", reporting 9999 instead; `klippy/extras/e_stop.py` uses the second | Mainline's `probing_move`, unchanged: a probing error stops the command ([../../buildroot/patches/shared/klipper/](../../buildroot/patches/shared/klipper/) has no change to it) |
+| Probing errors | `probing_move` gains two options (OC `klippy/extras/homing.py`): `safe_mode` returns a position of 9999 instead of raising a probing error (off by default), and `rase=False` turns off "Probe triggered prior to movement", reporting 9999 instead; `klippy/extras/e_stop.py` uses the second | Mainline's `probing_move`, unchanged: a probing error stops the command ([../../buildroot/patches/shared/klipper/](https://github.com/kilnos-labs/kiln-os/tree/main/buildroot/patches/shared/klipper) has no change to it) |
 | Pause and resume | `PAUSE` parks at the purge spot; `RESUME` reheats, purges 20 mm there, runs the part fan a few seconds, leaves along X and puts the retract back before the print (OC `mainsail.cfg`) | The same steps: park at the purge spot, then on `RESUME` a 20 mm purge, 3 s of part fan, out along X, the retract put back over the print (`klipper/creator5/print.cfg`, `_KILN_RESUME_PURGE`) |
-| Power-loss recovery | Resume by hand (`RECOVER_PRINT`). While a resume is pending, `keep_bed_hot` (default on) heats the bed to the print's target from Klipper's start and sets it again every 15 s, until the print is resumed or discarded (OC `klippy/extras/power_loss_recovery.py`) | None on the Creator 5 yet. On the AD5X, resume by hand (`RESUME_INTERRUPTED CONFIRM=1`); the bed is heated once the resume is confirmed, not while it waits (`klipper/common/extras/ad5x_resume.py`, [../deviations-from-stock.md](../deviations-from-stock.md) "Power-loss recovery") |
+| Power-loss recovery | Resume by hand (`RECOVER_PRINT`). While a resume is pending, `keep_bed_hot` (default on) heats the bed to the print's target from Klipper's start and sets it again every 15 s, until the print is resumed or discarded (OC `klippy/extras/power_loss_recovery.py`) | None on the Creator 5 yet. On the AD5X, resume by hand (`RESUME_INTERRUPTED CONFIRM=1`); the bed is heated once the resume is confirmed, not while it waits (`klipper/common/extras/ad5x_resume.py`, [deviations-from-stock.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/deviations-from-stock.md) "Power-loss recovery") |
 | Skipped steps and stalls | `c5_motion_guard` watches the main board's slip and stall reports; once configured it is on by default, with action `warn` (or `pause`), not during homing (OC `klippy/extras/c5_motion_guard.py`) | On X and Y in closed loop, a load angle past `stall_angle` (75 degrees) shuts Klipper down ("Motor stall"; `stall_shutdown` of `[creator5_motor]`). None at low speed or on Z, and no warning or pause instead: stage D of the firmware plan ([mainboard-firmware.md](mainboard-firmware.md)) |
 | Tool changes | `creator5_toolchanger`, called from the core `gcode_move.py` (OC `klippy/extras/creator5_toolchanger.py`); AFC's tool changer support (OC `klippy/extras/AFC_Toolchanger.py`) | `creator5_toolchange` (`SELECT_TOOL`, `UNSELECT_TOOL`, `T0`-`T3`), off until the guided run has checked this printer's docks and tried every tool once (`enable: auto`). The dock positions come from each printer's stock calibration (`extruder.json`, imported into `unit.cfg`) and the moves follow stock's observed sequence; a second, slow squeeze follows stock's grip ([tool-lock.md](tool-lock.md)). In use on our printer. HelixScreen shows it as a tool changer (patch `0124`) ([klipper.md](klipper.md) "Tool change", [screen.md](screen.md)) |
 | Bed probe | Eddy detection in the toolhead and level board firmware (OC `src/c5_eboard.c`, `src/c5_levelboard.c`) | Level board: its sensor is the alignment bowl's, not a bed probe. Kiln's firmware counts its oscillator (`klipper/mcu-patches/creator5/0009`) and `creator5_tool_align` measures the nozzles on the bowl with it ([tool-alignment.md](tool-alignment.md)). Toolhead probe: on Kiln's toolhead firmware, the board counts the pin's oscillator (MCU patch 0018) and the host module `creator5_pin_probe` arms mainline's `trigger_analog` at the rest frequency plus a fixed rise before each move; Z homes and probes on it (checked on the unit 2026-12-12). `probe-stock.cfg` while the toolhead runs stock firmware (`creator5_stock_probe`) ([board-firmware.md](board-firmware.md) §6, [klipper.md](klipper.md)) |
@@ -141,7 +141,7 @@ Update this page, and its "As of" line, when:
   the OC paths cited again at the new commit, and update the commit at the top.
 
 Keep it to what each project does, with a path or a link for every claim. Facts taken from
-OpenCreator also get their row in [../borrowed.md](../borrowed.md).
+OpenCreator also get their row in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md).
 
 ## Links
 
@@ -149,5 +149,5 @@ OpenCreator also get their row in [../borrowed.md](../borrowed.md).
   <https://github.com/FlashForge-C5-Modding-Group/kalico>, docs <https://opencreatorcfw.github.io/>
 - Kalico: <https://github.com/KalicoCrew/kalico>
 - Kiln OS on the Creator 5: [README.md](README.md); what it takes from other projects:
-  [../borrowed.md](../borrowed.md); the AD5X counterpart of this page:
-  [../zmod-and-kiln-os.md](../zmod-and-kiln-os.md)
+  [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md); the AD5X counterpart of this page:
+  [zmod-and-kiln-os.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/zmod-and-kiln-os.md)

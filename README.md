@@ -8,12 +8,13 @@
 
 - `meta-creator5/`: the printer's Yocto layer: machine, images (main and recovery), its boards' Klipper firmware and its USB Ethernet firmware.
 - `kiln-os/`: the printer's own Kiln OS files (Klipper settings, board files, patches), at the paths they have in kiln-os: `kiln-os/klipper/creator5/` is `klipper/creator5/` there. For example `kiln-os/buildroot/board/creator5/`, `kiln-os/buildroot/patches/creator5/`, `kiln-os/klipper/mcu-patches/creator5/`, `kiln-os/tools/install/creator5/`.
+- `docs/creator5/`: the printer's pages for users and developers. Release pages and install kits link to them here. kiln-os keeps a short page with a link at each old place.
+- `CHANGELOG.md`: what people using the printer will notice. Its new lines go into the release notes.
 - `kas/`: the kas file from the time the layer was a folder of kiln-yocto. The one a build uses is `kas/creator5.yml` in [kiln-yocto](https://github.com/kilnos-labs/kiln-yocto).
 
 Not here:
 
 - Kiln OS itself (Klipper and Moonraker parts, the screen, plugins, tools every printer uses): [kiln-os](https://github.com/kilnos-labs/kiln-os).
-- The printer's pages for users: `docs/creator5/` in kiln-os. Release pages and install kits link to them there.
 - The build's shared part (`meta-kiln`, the kas files, the release tools): [kiln-yocto](https://github.com/kilnos-labs/kiln-yocto).
 - What Flashforge's X2600 printers share (kernel, boot loader, recovery OS): [kiln-x2600](https://github.com/kilnos-labs/kiln-x2600).
 

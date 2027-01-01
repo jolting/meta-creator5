@@ -61,6 +61,9 @@ install -m 755 "$REPO/tools/install/creator5/c5-install.sh" \
 install -m 644 "$REPO/tools/install/install-lib.sh" "$W/$NAME/"
 install -m 644 "$IMG" "$W/$NAME/rootfs.squashfs"
 echo "$VERSION" > "$W/$NAME/VERSION"
+# The guide's address: this repository at the release's commit
+GUIDE=$(python3 "$REPO/tools/printer_repos.py" page docs/creator5/first-install.md 2> /dev/null) ||
+	GUIDE=https://github.com/kilnos-labs/meta-creator5/blob/main/docs/creator5/first-install.md
 cat > "$W/$NAME/README.txt" <<TXT
 Kiln OS $VERSION: first install on a Flashforge Creator 5 / Creator 5 Pro
 (EXPERIMENTAL)
@@ -78,8 +81,7 @@ or any other printer. Not for a printer you rely on.
 
 Read the guide first. It has every step in order, and says what was tested
 on a printer and what wasn't:
-  docs/creator5/first-install.md
-in the Kiln OS repository, at the release $VERSION.
+  $GUIDE
 
 In this folder:
   c5-install.sh       the installer; it runs as root on Flashforge's firmware

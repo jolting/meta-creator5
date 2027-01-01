@@ -8,7 +8,7 @@ them), the Creator 5's only so the AD5X's screen stays as it was (owner,
 2026-12-08).
 
 `helixscreen/` also has the screen on Kiln's Creator 5 config
-([../../../docs/creator5/screen.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/creator5/screen.md)): the
+([../../../docs/creator5/screen.md](https://github.com/kilnos-labs/meta-creator5/blob/main/docs/creator5/screen.md)): the
 printer type follows `kiln-model` (0122), a home layout with all four
 hotends (0123), Kiln's tool change (`creator5_toolchange`) as a tool
 changer of its own (0124), the presets name Kiln's Klipper objects (0127,
@@ -17,5 +17,5 @@ written as 0125).
 
 `klipper/`: `probe_eddy_current` takes a sensor from another module (0011), for the
 level board's probe (`klipper/creator5/extras/creator5_eddy.py`,
-[../../../docs/creator5/board-firmware.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/creator5/board-firmware.md)
+[../../../docs/creator5/board-firmware.md](https://github.com/kilnos-labs/meta-creator5/blob/main/docs/creator5/board-firmware.md)
 section 6).

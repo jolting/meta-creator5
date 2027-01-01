@@ -2,8 +2,8 @@
 
 How Kiln OS is to be installed on a Creator 5 / 5 Pro running its stock firmware, how it starts
 from the eMMC, how it goes back to stock, and what happens when an install stops half way. The
-AD5X's installer and slot design ([../install.md](../install.md), [../boot-slots.md](../boot-slots.md),
-[../recovery-os.md](../recovery-os.md)) are the model; this page says what carries over, what
+AD5X's installer and slot design ([install.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/install.md), [boot-slots.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/boot-slots.md),
+[recovery-os.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/recovery-os.md)) are the model; this page says what carries over, what
 doesn't, and what is still unknown.
 
 **State: both phases done on the first unit (a Creator 5 Pro), by hand, in December 2026**
@@ -20,7 +20,7 @@ All of this was read from the eMMC backup of the first unit ([emmc-layout.md](em
 
 | | Finding | How |
 |---|---|---|
-| Stock SPL | `U-Boot SPL 2013.07-00437-g6b5883518-dirty (Nov 11 2025 - 18:29:19)`: the same banner as the AD5X unit examined on 2026-11-14 ([../boot-slots.md](../boot-slots.md)). Its partition table is at 0x8C64 of the first MiB and `ota:kernel2` at 0x8B14, as in that AD5X's build. The table matches the Creator 5's GPT exactly, `userdata` included (0xB62000 sectors) | strings, table read at 0x8C64 |
+| Stock SPL | `U-Boot SPL 2013.07-00437-g6b5883518-dirty (Nov 11 2025 - 18:29:19)`: the same banner as the AD5X unit examined on 2026-11-14 ([boot-slots.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/boot-slots.md)). Its partition table is at 0x8C64 of the first MiB and `ota:kernel2` at 0x8B14, as in that AD5X's build. The table matches the Creator 5's GPT exactly, `userdata` included (0xB62000 sectors) | strings, table read at 0x8C64 |
 | Slot choice | The SPL looks up `ota` in its table, reads one sector of it to 0x80100000 and compares the first 11 bytes with `ota:kernel2` (`strncmp`, called at 0x80004138). Equal: `kernel2` and the command line with `root=/dev/mmcblk0p4`. Anything else (including no `ota`): `kernel` and `root=/dev/mmcblk0p2` | disassembly of 0x80003FE8-0x800041C8 (SPL loaded at 0x80001000) |
 | Kernel load | The uImage header parser (0x800033E8) checks only the magic 0x27051956. With it, the image is loaded to `ih_load - 64` with `ih_size + 64` bytes; without it, 512 KiB are loaded to 0x80100000 and started as U-Boot. A failed header read skips the load and jumps anyway | disassembly |
 | Fallback | **None.** No boot counter, no CRC check, no second slot. A slot that doesn't start fails the same way at every power cycle while the flag names it. The same as the AD5X's SPL | disassembly |
@@ -135,7 +135,7 @@ Checks first; nothing is written before all pass. They are the inspector's keys
 
 - device tree `ingenic,x2600`; stock's machine name `Creator5Pro` (or the non-Pro's, open, below);
 - the image's boards (its `/etc/kiln/device.json` `compatible`,
-  [../devices.md](../devices.md), `[device] dt_compatible`) against the device tree: refused
+  [devices.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/devices.md), `[device] dt_compatible`) against the device tree: refused
   when the tree is another Kiln printer's board. Stock's 5.10 says only `ingenic,x2600`,
   which names none, so on stock the image's `VERSION_CODENAME` (`Creator5`) decides, as before;
 - `first_mib=ok`, `boot_loader=flashforge`, `spl_table=matches`, `gpt=ok`;
@@ -200,7 +200,7 @@ A printer whose last Flashforge update left stock in slot B (`ota:kernel2`) has 
 AD5X's installer writes the recovery OS into slot A then. The Creator 5's doesn't: it refuses such a
 printer, unless slot A already holds Kiln's recovery OS (above). Options, to be chosen when one is seen: copy stock from B into A (both
 slots stock, flag to A, a restart into stock, then install); or install Kiln OS into slot A with
-stock in B (the AD5X's "Main OS in slot A" case, [../recovery-os.md](../recovery-os.md)). The
+stock in B (the AD5X's "Main OS in slot A" case, [recovery-os.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/recovery-os.md)). The
 first keeps one layout for every Creator 5.
 
 ## 3. Back to stock
@@ -225,7 +225,7 @@ of the backup:
 
 `userdata` and `usershare` are not part of that: both were mounted while the backup was made.
 The same kernel and root hashes are in `buildroot/board/creator5/stock-files.txt`, which
-`tools/extract-stock-files.sh` checks a unit or a backup against ([../stock-files.md](../stock-files.md)).
+`tools/extract-stock-files.sh` checks a unit or a backup against ([stock-files.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/stock-files.md)).
 
 **Phase 2** is the AD5X's Return to Flashforge firmware (`ad5x-return-stock`), shared by both
 printers: [recovery-os.md](recovery-os.md), "Return to Flashforge firmware". Whether it can use
@@ -244,7 +244,7 @@ Phase 2's way works on the first unit since 2026-12-14 ([recovery-os.md](recover
   The installer is the updater: flag to stock, restart into stock, run the installer again (its
   steps are checked, not repeated: the stock copy and `kernel2` are kept, p4 is rewritten), which
   ends with the flag on slot B. The AD5X's first updates went this way (2026-10-16,
-  [../boot-slots.md](../boot-slots.md)).
+  [boot-slots.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/boot-slots.md)).
 - **Phase 2:** the AD5X's `.swu` through the recovery OS, with a printer check on both sides:
   `make_swu.sh` writes the printer into the update (from `VERSION_CODENAME`), and the recovery
   OS's `ad5x-slot-b.sh` refuses an update for another printer before writing. Without that, an
@@ -262,7 +262,7 @@ Phase 2's way works on the first unit since 2026-12-14 ([recovery-os.md](recover
 | Kiln OS fails after its first script | stock at the next power cycle (try-once, before the chainload on the Creator 5); a hang after 6.6 has armed the watchdog resets by itself |
 | **The stock kernel in slot B fails before Kiln's first script** (p4 not mountable, no `/linuxrc`, a kernel panic) | **slot B again at every power cycle**: the SPL has no fallback, the stock kernel arms no watchdog, and a restart 10 s after a panic (E5) starts the same slot. Nothing on the printer can move the flag then |
 
-The last row is the AD5X's too ([../boot-slots.md](../boot-slots.md), "Implemented: try once"),
+The last row is the AD5X's too ([boot-slots.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/boot-slots.md), "Implemented: try once"),
 where J28 and the boot ROM's USB mode are the way out. On the Creator 5 no such way is known
 ([hardware.md](hardware.md) section 11). What keeps that row from happening: the kernel in p3 is
 a verified copy of the kernel stock starts from p1 every day; the root in p4 is read back,
@@ -310,7 +310,7 @@ cycle undoes them); E7 is the first eMMC write and comes last.
 |---|---|---|
 | E1 | Does the printer still hold what the backup holds? | `c5-emmc-inspect.sh --full` over SSH on stock, and again under the bring-up system (6.6): the keys and hashes of section 3, `running=A`, `flag_agrees=yes` on stock, `running=none` on the bring-up. **Bring-up half done 2026-12-08** (6.6 from the stick, `kiln-root-c5e`): flag `ota:kernel`, `boots=A`, GPT matches the SPL's table, SPL `00437` (Nov 11 2025), kernels A and B and both roots with the SHA-256s of section 3, data CRCs ok, `running=none`. **Stock half done 2026-12-09**: `running=A`, `flag_agrees=yes`, same hashes |
 | E2 | Where does the X2600's OTG controller (USB0, `13500000`, stock's ADB gadget) reach a connector? | On stock: `cat /sys/class/udc/*/state` and `dmesg` while a PC is plugged into each USB port in turn (a port on the OTG controller shows a host); photos of the main board for a 5-pin header like the AD5X's J28 and for boot-select pads like its K4. **Done 2026-12-09, from outside:** the only reachable port is the USB-A host port with the stick (`13500000.otg` stayed "not attached"), so the OTG port is inside the case. Opening the case to find it is deferred by the owner; until then E3 and the boot-flag step (section 5) wait |
-| E3 | Does the boot ROM's USB mode work there? | Only after E2 finds the port: the AD5X's way, a write of 0x42575302 to CPM_SLPC (0x100000cc) and a restart, with a PC running Ingenic's USBCloner or `u-boot/tools/ad5x_usbboot.py` in detect mode only. On the AD5X a power cycle boots normally again ([../boot-slots.md](../boot-slots.md), "Recovery options"); on the Creator 5 that is to be seen |
+| E3 | Does the boot ROM's USB mode work there? | Only after E2 finds the port: the AD5X's way, a write of 0x42575302 to CPM_SLPC (0x100000cc) and a restart, with a PC running Ingenic's USBCloner or `u-boot/tools/ad5x_usbboot.py` in detect mode only. On the AD5X a power cycle boots normally again ([boot-slots.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/boot-slots.md), "Recovery options"); on the Creator 5 that is to be seen |
 | E4 | Does the stock kernel start Kiln OS's root up to `S00ad5x-kernel`? | From RAM and the stick: `chainload.ko` starting p1's stock 5.10 (a copy from `/usr/data`) with the slot-B command line but `root=` a stick partition holding Kiln OS's squashfs, and `ad5x.noslot`. Unknown whether `chainload.ko` can start a 5.10 kernel at all (it has only started 6.6) |
 | E5 | Does the stock kernel restart on panic? | `cat /proc/sys/kernel/panic` on stock (0: never). **Done 2026-12-09:** `kernel.panic` = 10 (restart 10 s after a panic), `panic_on_oops` = 0 |
 | E6 | What is a Creator 5's (not Pro) stock machine name and update file? | `MACHINE=` in a non-Pro's `app_startup.sh`, from an owner or Flashforge's package; also needed by `kiln-model` ([model-detection.md](model-detection.md)) |

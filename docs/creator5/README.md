@@ -43,7 +43,7 @@ MCU drives the motors with Flashforge's own motor control.
 | [shared-with-ad5x.md](shared-with-ad5x.md) | What the port shares with the AD5X, layer by layer (build, patches, kernels, start-up, identity, API, screen, Klipper, MCUs, tests, docs): shared, per printer or separate, with paths and patch counts; the next sharing candidates |
 | [opencreator-and-kiln-os.md](opencreator-and-kiln-os.md) | OpenCreator and Kiln OS on the Creator 5: what Kiln owes it, the difference in approach, where each fits, how they differ topic by topic |
 | [feature-gaps.md](feature-gaps.md) | What stock and OpenCreator offer that the port doesn't yet, area by area: Kiln's state, size and dependencies per feature, the top 10 to tackle |
-| [../borrowed.md](../borrowed.md) | Everything Kiln OS takes from other projects (zMod, Kalico, OpenCreator): code, configuration, facts |
+| [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) | Everything Kiln OS takes from other projects (zMod, Kalico, OpenCreator): code, configuration, facts |
 
 ## What differs from the AD5X
 
@@ -84,7 +84,7 @@ Order:
    [simplefoc.md](simplefoc.md). OpenCreator's Kalico fork
    ([FlashForge-C5-Modding-Group/kalico](https://github.com/FlashForge-C5-Modding-Group/kalico))
    has its own GD32H7 port and motor control; Kiln takes facts from it, not code
-   ([../borrowed.md](../borrowed.md), [opencreator-and-kiln-os.md](opencreator-and-kiln-os.md)).
+   ([borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md), [opencreator-and-kiln-os.md](opencreator-and-kiln-os.md)).
    The motors don't move under Kiln OS without stage B's firmware.
    Since the review of OpenCreator's code, the plan is narrower: its motor control looks derived
    from Flashforge's binary and is not used, and the chip layer is our own too, with OpenCreator's

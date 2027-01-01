@@ -423,7 +423,7 @@ after them (`tools/test_creator5_motor.py KLIPPY DICT`).
 
 **The power stage driver** (`creator5_motor.c`), on the facts of the state (a) dump
 ([mainboard-dump.md](mainboard-dump.md)) decoded with GigaDevice's headers
-([../borrowed.md](../borrowed.md), "Facts"):
+([borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md), "Facts"):
 
 | Interface item | On the GD32H7 |
 |---|---|

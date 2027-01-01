@@ -17,7 +17,7 @@ Clean-room note: the stock images (`heaterBoard.hex`, `eBoard.hex`, `levelBoard.
 the unit's control package) were read for their structure only: start address, the vector
 table's first two words, size, the start record. Their data dictionaries were read as
 Klipper reads them. The level board's chip support is written from Nations' N32G430 manual
-and data sheet. Other facts are from other projects, each in [../borrowed.md](../borrowed.md)
+and data sheet. Other facts are from other projects, each in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md)
 "Facts". No code from stock, OpenCreator, Kalico or the recoveries is in our build.
 
 ## 1. The boards and their configs
@@ -39,7 +39,7 @@ Where each value comes from:
 |---|---|
 | 144 MHz, 230400 / 460800 | Stock dictionaries: `CLOCK_FREQ` 144000000 on both, `SERIAL_BAUD` 230400 (heater) and 460800 (toolhead); both boards answered `identify` with these in the bring-up ([bring-up.md](bring-up.md)) |
 | 0x08010000 | Stock `heaterBoard.hex` and `eBoard.hex` both start at 0x08010000 (extended address record 0x0801, first data at offset 0) |
-| Stack top 0x20020000 | Word 0 of both stock images. Our N32G455 patch (0003) gives the same; the AD5X's eboard boot loader refused 0x20010000 ([../ad5x/mcu-flashing.md](../ad5x/mcu-flashing.md)) |
+| Stack top 0x20020000 | Word 0 of both stock images. Our N32G455 patch (0003) gives the same; the AD5X's eboard boot loader refused 0x20010000 ([../ad5x/mcu-flashing.md](https://github.com/kilnos-labs/meta-ad5x/blob/main/docs/ad5x/mcu-flashing.md)) |
 | USART1 on PA9/PA10 | Stock's `RESERVE_PINS_serial` reads `PH10,PH9`, a Flashforge naming bug for PA10/PA9 (MF, binary-derived). Our own cross-check: no pin of the stock config on either board is PA9 or PA10, while USART2 (PA2/PA3) and USART3 (PB10/PB11) carry other functions. OpenCreator Kalico builds both boards for USART1 |
 | 12 MHz crystal | OpenCreator Kalico's Creator 5 build profiles (`CLOCK_REF_FREQ` 12000000 for both boards); the AD5X's N32G455 boards use 12 MHz too. Not visible in a dictionary. A wrong crystal gives a wrong clock and no serial link: the board then stays silent, recoverable as in section 5.4 |
 | Flash 256 KiB (toolhead) / 512 KiB (heater) | OpenCreator Kalico's profiles. Our configs keep the AD5X's `FLASH_SIZE` 0x20000 (128 KiB from the application start), inside both |
@@ -70,7 +70,7 @@ tools/build_mcu.sh --printer creator5 --stage-b
 
 Compilers: the Arm GNU Toolchain 10.3-2021.10, or Debian's `gcc-arm-none-eabi` 14.2 with
 `libnewlib-arm-none-eabi` and, for `--stage-b`, `libstdc++-arm-none-eabi-newlib`
-([CONTRIBUTING.md](../../CONTRIBUTING.md), "What a build needs"). The boards' hex files hold
+([CONTRIBUTING.md](https://github.com/kilnos-labs/kiln-os/blob/main/CONTRIBUTING.md), "What a build needs"). The boards' hex files hold
 exactly their `klipper.bin` bytes: `objcopy --gap-fill 0x00` fills the 1 to 3 bytes Klipper's
 linker script can leave between `.text` and the flash copy of `.data` (GCC 14.2 left one in the
 heater board's image, which the start-address check refused).
@@ -348,7 +348,7 @@ Both boards carry the same boot stage, so recovery doesn't decide the order.
    next to ours: the way back. `tools/extract-stock-files.sh creator5 ssh:root@HOST` (or the
    unit's backup) copies the whole control folder into `stock/creator5/` and checks it against
    `buildroot/board/creator5/stock-files.txt` (control 1.2.9's hashes,
-   [../stock-files.md](../stock-files.md)).
+   [stock-files.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/stock-files.md)).
 3. Power the printer off and on (the unit's remote plug) so the board sits in its boot stage.
    A plain power cycle is not enough while the bring-up is chainloaded from stock: stock's app
    (`firmwareExe`) wakes the boards long before Kiln runs, and their `reset` skips the boot
@@ -425,7 +425,7 @@ creator5` from the bring-up system, the boards held in their boot stage by the U
   `tools/extract-stock-files.sh`); or stock's own path: the unit's control
   package carries `IAPCommand`, the four images, `run.sh` and an `Update` flag (OpenCreator
   Kalico's package checks list them), the scheme that reflashes the AD5X's boards at boot
-  ([../ad5x/mcu-flashing.md](../ad5x/mcu-flashing.md) section 4 A). Control 1.2.9's `run.sh`
+  ([../ad5x/mcu-flashing.md](https://github.com/kilnos-labs/meta-ad5x/blob/main/docs/ad5x/mcu-flashing.md) section 4 A). Control 1.2.9's `run.sh`
   writes the toolhead, heater and level boards with `IAPCommand` (`/dev/ttyS5`, `ttyS4`,
   `ttyS7`) and the main board's `mainBoardGD.hex` with `ISPCommand`, and touches `Update`
   again when a write fails. Run on the unit twice on 2026-12-30: all four boards written both times.
@@ -456,7 +456,7 @@ creator5` from the bring-up system, the boards held in their boot stage by the U
 ### 5.6 The automatic update
 
 An owner never flashes a board. `creator5-mcu` (`buildroot/board/creator5/boards-update/`)
-does what `ad5x-mcu` does on the AD5X ([../ad5x/mcu-flashing.md](../ad5x/mcu-flashing.md),
+does what `ad5x-mcu` does on the AD5X ([../ad5x/mcu-flashing.md](https://github.com/kilnos-labs/meta-ad5x/blob/main/docs/ad5x/mcu-flashing.md),
 "Automatic updates"): `S60kiln-boards-wake` runs `creator5-mcu boot` at every start, before it
 wakes the boards and before Klipper.
 
@@ -543,7 +543,7 @@ Mainline Klipper has no N32G430 target, and the N32G430 is not an STM32F1 copy a
 is: its GPIO mode registers are laid out as on the STM32F4, its RCC, flash controller and
 interrupt numbers are its own. Kiln adds the chip and the probe counter as two Klipper patches
 in `klipper/mcu-patches/creator5/`, written by us from Nations' N32G430 user manual and data
-sheet (every register fact and its page in [../borrowed.md](../borrowed.md) "Facts").
+sheet (every register fact and its page in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) "Facts").
 OpenCreator's N32G430 port and its detector are not used, not even as a reference.
 
 ### 6.1 Chip support (patch 0008)

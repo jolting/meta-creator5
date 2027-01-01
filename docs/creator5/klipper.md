@@ -23,53 +23,53 @@ gets none of this.
 Clean-room note: pins and values come from the stock configuration of the tested unit
 ([stock-klipper.md](stock-klipper.md)), command names and parameters from the main board
 firmware's data dictionary, and how the firmware treats them from published analyses of the
-stock images (facts only, each in [../borrowed.md](../borrowed.md) "Facts", none checked on
+stock images (facts only, each in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) "Facts", none checked on
 our unit yet). No Flashforge, OpenCreator or other project's code is in these files.
 
 ## Files
 
 | File | What |
 |---|---|
-| [`klipper/creator5/creator5.cfg`](../../klipper/creator5/creator5.cfg) | Hardware every Creator 5 has: MCUs, CoreXY X/Y, Z, the motor control setup, the extruder and four hotends, fans, docks, filament sensors, accelerometer. The bed heater |
-| [`klipper/creator5/creator5-pro.cfg`](../../klipper/creator5/creator5-pro.cfg) | Creator 5 Pro only: doors, chamber light and fans, chamber thermistor. Chamber heater present but commented out |
-| [`klipper/creator5/level-board.cfg`](../../klipper/creator5/level-board.cfg) | The level board and the alignment bowl (`[creator5_tool_align]`); `S60kiln-boards-wake` includes it when the board answered with Kiln's firmware. The grip motor and `[creator5_toolchange]` are in `creator5.cfg`, `T0`-`T3` in `print.cfg`; `toolchanger.cfg` is empty, for a `printer.cfg` that includes it |
-| [`klipper/creator5/printer.cfg`](../../klipper/creator5/printer.cfg) | The first-boot `printer.cfg`: includes `/usr/share/kiln/klipper/creator5/creator5.cfg`; `/run/kiln/klipper/*.cfg`, that is `creator5-pro.cfg` where kiln-model found the enclosure ([model-detection.md](model-detection.md)) and the toolhead's probe file (`probe-kiln.cfg` on Kiln's toolhead firmware, `probe-stock.cfg` on stock's, `z-no-probe.cfg` without either); Kiln's core `/usr/share/kiln/klipper/kiln.cfg` (`klipper/common/kiln.cfg`, the plugin manager: `ENABLE_PLUGIN`, `LIST_PLUGINS`, `printer.kiln_plugins`); then `unit.cfg` |
-| [`klipper/creator5/probe-kiln.cfg`](../../klipper/creator5/probe-kiln.cfg) | The probe pin on Kiln's toolhead firmware: `[creator5_pin_probe]`, Z's endstop on it ([below](#the-probe-and-the-toolhead-firmware)) |
-| [`klipper/creator5/probe-stock.cfg`](../../klipper/creator5/probe-stock.cfg) | The toolhead's probe as the stock toolhead firmware offers it (`pin: ^!eboard:PG0`), with `[creator5_stock_probe]` ([below](#the-probe-and-the-toolhead-firmware)) |
-| [`klipper/creator5/probe-common.cfg`](../../klipper/creator5/probe-common.cfg) | What both probe files include: `[safe_z_home]` on the pin and the carriage-empty wrappers on `G28`, `PROBE` and the rest |
-| [`klipper/creator5/unit.cfg`](../../klipper/creator5/unit.cfg) | The first-boot `unit.cfg` without stock's calibration (`ad5x-unit-cfg --printer creator5`'s default: zeros, no PID) |
-| [`klipper/creator5/extras/creator5_mclib.py`](../../klipper/creator5/extras/creator5_mclib.py) | Our module for the main board's motor setup |
-| `tools/test_creator5_mclib.py` | Its test (Python 3 only, stand-in printer); the tests are not in the public copy yet ([CONTRIBUTING.md](../../CONTRIBUTING.md)) |
-| [`klipper/creator5/extras/creator5_mainboard_guard.py`](../../klipper/creator5/extras/creator5_mainboard_guard.py) | Resets the main board (NRST, BOOT0 low) when Klipper loses it, and `MAINBOARD_RESET` ([mainboard-firmware.md](mainboard-firmware.md), "Stage S") |
+| [`klipper/creator5/creator5.cfg`](../../kiln-os/klipper/creator5/creator5.cfg) | Hardware every Creator 5 has: MCUs, CoreXY X/Y, Z, the motor control setup, the extruder and four hotends, fans, docks, filament sensors, accelerometer. The bed heater |
+| [`klipper/creator5/creator5-pro.cfg`](../../kiln-os/klipper/creator5/creator5-pro.cfg) | Creator 5 Pro only: doors, chamber light and fans, chamber thermistor. Chamber heater present but commented out |
+| [`klipper/creator5/level-board.cfg`](../../kiln-os/klipper/creator5/level-board.cfg) | The level board and the alignment bowl (`[creator5_tool_align]`); `S60kiln-boards-wake` includes it when the board answered with Kiln's firmware. The grip motor and `[creator5_toolchange]` are in `creator5.cfg`, `T0`-`T3` in `print.cfg`; `toolchanger.cfg` is empty, for a `printer.cfg` that includes it |
+| [`klipper/creator5/printer.cfg`](../../kiln-os/klipper/creator5/printer.cfg) | The first-boot `printer.cfg`: includes `/usr/share/kiln/klipper/creator5/creator5.cfg`; `/run/kiln/klipper/*.cfg`, that is `creator5-pro.cfg` where kiln-model found the enclosure ([model-detection.md](model-detection.md)) and the toolhead's probe file (`probe-kiln.cfg` on Kiln's toolhead firmware, `probe-stock.cfg` on stock's, `z-no-probe.cfg` without either); Kiln's core `/usr/share/kiln/klipper/kiln.cfg` (`klipper/common/kiln.cfg`, the plugin manager: `ENABLE_PLUGIN`, `LIST_PLUGINS`, `printer.kiln_plugins`); then `unit.cfg` |
+| [`klipper/creator5/probe-kiln.cfg`](../../kiln-os/klipper/creator5/probe-kiln.cfg) | The probe pin on Kiln's toolhead firmware: `[creator5_pin_probe]`, Z's endstop on it ([below](#the-probe-and-the-toolhead-firmware)) |
+| [`klipper/creator5/probe-stock.cfg`](../../kiln-os/klipper/creator5/probe-stock.cfg) | The toolhead's probe as the stock toolhead firmware offers it (`pin: ^!eboard:PG0`), with `[creator5_stock_probe]` ([below](#the-probe-and-the-toolhead-firmware)) |
+| [`klipper/creator5/probe-common.cfg`](../../kiln-os/klipper/creator5/probe-common.cfg) | What both probe files include: `[safe_z_home]` on the pin and the carriage-empty wrappers on `G28`, `PROBE` and the rest |
+| [`klipper/creator5/unit.cfg`](../../kiln-os/klipper/creator5/unit.cfg) | The first-boot `unit.cfg` without stock's calibration (`ad5x-unit-cfg --printer creator5`'s default: zeros, no PID) |
+| [`klipper/creator5/extras/creator5_mclib.py`](../../kiln-os/klipper/creator5/extras/creator5_mclib.py) | Our module for the main board's motor setup |
+| `tools/test_creator5_mclib.py` | Its test (Python 3 only, stand-in printer); the tests are not in the public copy yet ([CONTRIBUTING.md](https://github.com/kilnos-labs/kiln-os/blob/main/CONTRIBUTING.md)) |
+| [`klipper/creator5/extras/creator5_mainboard_guard.py`](../../kiln-os/klipper/creator5/extras/creator5_mainboard_guard.py) | Resets the main board (NRST, BOOT0 low) when Klipper loses it, and `MAINBOARD_RESET` ([mainboard-firmware.md](mainboard-firmware.md), "Stage S") |
 | `tools/test_creator5_mainboard_guard.py` | Its test (Python 3 only, stand-in printer and reset command) |
-| [`klipper/creator5/extras/creator5_restart_check.py`](../../klipper/creator5/extras/creator5_restart_check.py) | Shuts Klipper down when a board answers that it is no longer configured: asks each board `get_config` every 2 s while ready. Klipper checks only at connect, and missed a main board NRST reset once ([mainboard-firmware.md](mainboard-firmware.md), "Stage A status") |
+| [`klipper/creator5/extras/creator5_restart_check.py`](../../kiln-os/klipper/creator5/extras/creator5_restart_check.py) | Shuts Klipper down when a board answers that it is no longer configured: asks each board `get_config` every 2 s while ready. Klipper checks only at connect, and missed a main board NRST reset once ([mainboard-firmware.md](mainboard-firmware.md), "Stage A status") |
 | `tools/test_creator5_restart_check.py` | Its test (stand-in printer, reactor and boards) |
-| [`klipper/creator5/extras/creator5_temp_guard.py`](../../klipper/creator5/extras/creator5_temp_guard.py) | The host checks min_temp..max_temp for the heaters and sensors on the heater board, whose stock firmware doesn't, and shuts down after four readings in a row outside it; with `sensor_in_nozzle` (on here: the thermistor is part of the nozzle) a shutdown while a hotend has no reading says first that its nozzle is most likely out ([Heater, toolhead board firmware](#open-questions)) |
+| [`klipper/creator5/extras/creator5_temp_guard.py`](../../kiln-os/klipper/creator5/extras/creator5_temp_guard.py) | The host checks min_temp..max_temp for the heaters and sensors on the heater board, whose stock firmware doesn't, and shuts down after four readings in a row outside it; with `sensor_in_nozzle` (on here: the thermistor is part of the nozzle) a shutdown while a hotend has no reading says first that its nozzle is most likely out ([Heater, toolhead board firmware](#open-questions)) |
 | `tools/test_creator5_temp_guard.py`, `tools/test_creator5_temp_guard_nozzle.py` | Its tests (stand-in printer, heaters, sensors and boards) |
-| [`klipper/creator5/extras/purge_box.py`](../../klipper/creator5/extras/purge_box.py) | The purge spot: a factory position plus an offset saved in `variables.cfg`, `TRASH_OFFSET` as on the AD5X ([Purge location](#purge-location)) |
+| [`klipper/creator5/extras/purge_box.py`](../../kiln-os/klipper/creator5/extras/purge_box.py) | The purge spot: a factory position plus an offset saved in `variables.cfg`, `TRASH_OFFSET` as on the AD5X ([Purge location](#purge-location)) |
 | `tools/test_purge_box.py` | Its test (stand-in printer, save_variables and toolhead) |
-| [`klipper/creator5/extras/kiln_travel.py`](../../klipper/creator5/extras/kiln_travel.py), [`klipper/creator5/extras/kiln_board_fan.py`](../../klipper/creator5/extras/kiln_board_fan.py) | The travel speed and the main board fan's speed, saved in `variables.cfg`: `SET_TRAVEL_SPEED`, `SET_BOARD_FAN` ([Settings](#settings)) |
+| [`klipper/creator5/extras/kiln_travel.py`](../../kiln-os/klipper/creator5/extras/kiln_travel.py), [`klipper/creator5/extras/kiln_board_fan.py`](../../kiln-os/klipper/creator5/extras/kiln_board_fan.py) | The travel speed and the main board fan's speed, saved in `variables.cfg`: `SET_TRAVEL_SPEED`, `SET_BOARD_FAN` ([Settings](#settings)) |
 | `tools/test_kiln_travel_board_fan.py` | Their test (stand-in printer, save_variables and controller_fan), and the modules and macros that travel at the setting |
-| [`tools/klippy_soak_report.py`](../../tools/klippy_soak_report.py) | Sums up a long idle run from `klippy.log`: lost communication, Timer too close, restarts, retransmits, task time, clock drift, temperatures; exit 0 only when clean (test: `tools/test_klippy_soak_report.py`) |
-| [`klipper/creator5/extras/creator5_boot_stage.py`](../../klipper/creator5/extras/creator5_boot_stage.py) | Our module that wakes the level board after a firmware restart ([below](#the-small-boards-boot-stage)) |
+| [`tools/klippy_soak_report.py`](https://github.com/kilnos-labs/kiln-os/blob/main/tools/klippy_soak_report.py) | Sums up a long idle run from `klippy.log`: lost communication, Timer too close, restarts, retransmits, task time, clock drift, temperatures; exit 0 only when clean (test: `tools/test_klippy_soak_report.py`) |
+| [`klipper/creator5/extras/creator5_boot_stage.py`](../../kiln-os/klipper/creator5/extras/creator5_boot_stage.py) | Our module that wakes the level board after a firmware restart ([below](#the-small-boards-boot-stage)) |
 | `tools/test_creator5_boot_stage.py` | Its test (Python 3 only, stand-in printer and waker) |
-| [`klipper/creator5/extras/creator5_stock_probe.py`](../../klipper/creator5/extras/creator5_stock_probe.py) | Stops Klipper before anything is sent when `probe-stock.cfg` meets a toolhead without the stock firmware |
+| [`klipper/creator5/extras/creator5_stock_probe.py`](../../kiln-os/klipper/creator5/extras/creator5_stock_probe.py) | Stops Klipper before anything is sent when `probe-stock.cfg` meets a toolhead without the stock firmware |
 | `tools/test_creator5_stock_probe.py` | Its test (Python 3 only, stand-in printer), and that only `probe-stock.cfg` has stock's probe |
-| [`klipper/creator5/extras/creator5_rise_trigger.py`](../../klipper/creator5/extras/creator5_rise_trigger.py) | The touch trigger shared by the pin probe and the bowl: an LC sensor on Kiln's frequency counter, `trigger_analog` armed at the rest frequency plus `trigger_delta` (or either way: plus or minus) before each touch, a held sensor refused ([below](#the-probe-and-the-toolhead-firmware)) |
-| [`klipper/creator5/extras/creator5_pin_probe.py`](../../klipper/creator5/extras/creator5_pin_probe.py) | The probe pin on Kiln's toolhead firmware as Klipper's `probe` on `creator5_rise_trigger`; refuses every probing move unless the carriage reads empty ([below](#the-probe-and-the-toolhead-firmware)) |
+| [`klipper/creator5/extras/creator5_rise_trigger.py`](../../kiln-os/klipper/creator5/extras/creator5_rise_trigger.py) | The touch trigger shared by the pin probe and the bowl: an LC sensor on Kiln's frequency counter, `trigger_analog` armed at the rest frequency plus `trigger_delta` (or either way: plus or minus) before each touch, a held sensor refused ([below](#the-probe-and-the-toolhead-firmware)) |
+| [`klipper/creator5/extras/creator5_pin_probe.py`](../../kiln-os/klipper/creator5/extras/creator5_pin_probe.py) | The probe pin on Kiln's toolhead firmware as Klipper's `probe` on `creator5_rise_trigger`; refuses every probing move unless the carriage reads empty ([below](#the-probe-and-the-toolhead-firmware)) |
 | `tools/test_creator5_pin_probe.py` | Its test (Python 3 only, stand-ins for Klipper's probe helpers, trigger_analog and the counter) |
-| [`klipper/creator5/extras/creator5_toolchange.py`](../../klipper/creator5/extras/creator5_toolchange.py) | Our tool change: the docks, the grip motor, `TOOL_RECOVER`; `SELECT_TOOL`, `UNSELECT_TOOL`, the checks and the `toolchanger` objects are shared (`kiln_multihead_change.py`, [multihead](../multihead/README.md)) ([Tool change](#tool-change)) |
-| [`klipper/creator5/extras/creator5_tool_align.py`](../../klipper/creator5/extras/creator5_tool_align.py) | Tool alignment on the bowl: `TOOL_ALIGN_MEASURE`, `_RESULTS`, `_SAVE`, `_QUERY`, `_CLEAR`; the sequence, the circle and the saving are shared (`kiln_multihead_align.py`) ([Tool alignment](#tool-alignment)) |
+| [`klipper/creator5/extras/creator5_toolchange.py`](../../kiln-os/klipper/creator5/extras/creator5_toolchange.py) | Our tool change: the docks, the grip motor, `TOOL_RECOVER`; `SELECT_TOOL`, `UNSELECT_TOOL`, the checks and the `toolchanger` objects are shared (`kiln_multihead_change.py`) ([Tool change](#tool-change)) |
+| [`klipper/creator5/extras/creator5_tool_align.py`](../../kiln-os/klipper/creator5/extras/creator5_tool_align.py) | Tool alignment on the bowl: `TOOL_ALIGN_MEASURE`, `_RESULTS`, `_SAVE`, `_QUERY`, `_CLEAR`; the sequence, the circle and the saving are shared (`kiln_multihead_align.py`) ([Tool alignment](#tool-alignment)) |
 | `tools/test_creator5_toolchange.py` | Its test (Python 3 only, stand-in printer; nothing moves) |
-| [`klipper/creator5/extras/creator5_nozzle_floor.py`](../../klipper/creator5/extras/creator5_nozzle_floor.py) | The Z floor with a tool on the carriage, `NOZZLE_FLOOR` ([Main board firmware](#main-board-firmware), "The floor with a tool on") |
+| [`klipper/creator5/extras/creator5_nozzle_floor.py`](../../kiln-os/klipper/creator5/extras/creator5_nozzle_floor.py) | The Z floor with a tool on the carriage, `NOZZLE_FLOOR` ([Main board firmware](#main-board-firmware), "The floor with a tool on") |
 | `tools/test_creator5_nozzle_floor.py` | Its test (Python 3 only, stand-in printer) |
-| [`klipper/creator5/extras/creator5_dock_zone.py`](../../klipper/creator5/extras/creator5_dock_zone.py) | The tool docks' area: only the tool change's moves go into it ([Tool change](#tool-change), "The docks' area") |
+| [`klipper/creator5/extras/creator5_dock_zone.py`](../../kiln-os/klipper/creator5/extras/creator5_dock_zone.py) | The tool docks' area: only the tool change's moves go into it ([Tool change](#tool-change), "The docks' area") |
 | `tools/test_creator5_dock_zone.py` | Its test (Python 3 only, stand-in printer) |
-| [`klipper/creator5/print.cfg`](../../klipper/creator5/print.cfg) | Included by `creator5.cfg`: `PRINT_START`, `PRINT_END`, `CANCEL_PRINT`, pause park, `M600`, runout and clog pause, `LOAD_FILAMENT`/`UNLOAD_FILAMENT`/`PURGE_FILAMENT` and the filament-inserted dialog; `M104`/`M109`/`SET_HEATER_TEMPERATURE` over `KILN_TOOL_TEMP` ([Print start and end](#print-start-and-end)) |
-| [`klipper/common/extras/kiln_tools.py`](../../klipper/common/extras/kiln_tools.py), [`klipper/common/kiln-tools.cfg`](../../klipper/common/kiln-tools.cfg) | Shared with any multi-tool printer: `KILN_TOOL_TEMP`, `KILN_REQUIRE_TOOL`, idle temperatures, the heat-up limit, `M104`/`M109`/`SET_HEATER_TEMPERATURE` ([Hotend temperatures](#hotend-temperatures-kiln_tools)) |
-| [`klipper/common/extras/kiln_print_start.py`](../../klipper/common/extras/kiln_print_start.py) | `[kiln_print_start]`: the print start's cancellable waits, as the AD5X's `ad5x_soak` has them |
+| [`klipper/creator5/print.cfg`](../../kiln-os/klipper/creator5/print.cfg) | Included by `creator5.cfg`: `PRINT_START`, `PRINT_END`, `CANCEL_PRINT`, pause park, `M600`, runout and clog pause, `LOAD_FILAMENT`/`UNLOAD_FILAMENT`/`PURGE_FILAMENT` and the filament-inserted dialog; `M104`/`M109`/`SET_HEATER_TEMPERATURE` over `KILN_TOOL_TEMP` ([Print start and end](#print-start-and-end)) |
+| [`klipper/common/extras/kiln_tools.py`](https://github.com/kilnos-labs/kiln-os/blob/main/klipper/common/extras/kiln_tools.py), [`klipper/common/kiln-tools.cfg`](https://github.com/kilnos-labs/kiln-os/blob/main/klipper/common/kiln-tools.cfg) | Shared with any multi-tool printer: `KILN_TOOL_TEMP`, `KILN_REQUIRE_TOOL`, idle temperatures, the heat-up limit, `M104`/`M109`/`SET_HEATER_TEMPERATURE` ([Hotend temperatures](#hotend-temperatures-kiln_tools)) |
+| [`klipper/common/extras/kiln_print_start.py`](https://github.com/kilnos-labs/kiln-os/blob/main/klipper/common/extras/kiln_print_start.py) | `[kiln_print_start]`: the print start's cancellable waits, as the AD5X's `ad5x_soak` has them |
 | `tools/test_kiln_tools.py`, `tools/test_creator5_print_macros.py` | Their tests: the modules on a stand-in printer and tool changer; the macros rendered and run on a simulated printer that checks the printer's rules on every command |
-| [`klipper/creator5/extras/creator5_eddy.py`](../../klipper/creator5/extras/creator5_eddy.py) | The level board's oscillator counter as a `probe_eddy_current` sensor (with host patch `buildroot/patches/creator5/klipper/0011`); not used by the draft yet. Written as a bed probe; the level board turned out to read the alignment bowl ([hardware.md](hardware.md) section 10) ([board-firmware.md](board-firmware.md) section 6) |
+| [`klipper/creator5/extras/creator5_eddy.py`](../../kiln-os/klipper/creator5/extras/creator5_eddy.py) | The level board's oscillator counter as a `probe_eddy_current` sensor (with host patch `buildroot/patches/creator5/klipper/0011`); not used by the draft yet. Written as a bed probe; the level board turned out to read the alignment bowl ([hardware.md](hardware.md) section 10) ([board-firmware.md](board-firmware.md) section 6) |
 | `tools/test_creator5_eddy.py` | Its test (Python 3 only, stand-in printer and MCU; optionally Klipper's `bulk_sensor`) |
 
 ### Layout
@@ -90,7 +90,7 @@ Flashforge's doesn't take it. It stays here for the stock firmware's behavior, w
 and the bring-up were built around.
 
 > **A hung main board stays hung, with its outputs as they were.** Published analysis of the
-> stock GD32 firmware ([../borrowed.md](../borrowed.md), "Facts") says it never starts its
+> stock GD32 firmware ([borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md), "Facts") says it never starts its
 > watchdog (the functions are built in but never called), its fault handlers loop forever, and
 > it has no shutdown handler for the motor control. So when it hangs:
 >
@@ -184,7 +184,7 @@ Two more facts about the stock main board firmware, for anyone adding to the con
 | `[heater_fan heat_fan*]`, `[controller_fan pcb_fan]`, `[controller_fan heat_ctl_fan]` | Same pins, clearer names | None |
 | `[fan_generic fanM106]` + stock `M106`/`M107` macros | `[fan]` on eboard:PB5 | `M106`/`M107` in `print.cfg`: no `P`, `P0` or `P1` is the part fan; on the Pro `P2` is the chamber loop and cool fans and `P3` the exhaust fan (stock's numbering), and a fan the printer lacks is left alone |
 | `[output_pin enable_pin_tmc_x/y]` PH2/PH3 low | `[output_pin step_inhibit_1/2]`, 0, `shutdown_value: 0` | Writing them sets the motor control's step-inhibit flags; 0 lets steps through, as stock |
-| (none: stock's toolhead firmware sets the extruder's TMC2209 up itself) | `[tmc2209 extruder]` in `probe-kiln.cfg`, so only with Kiln's toolhead firmware | UART PB11/PB10, address 0; 16 microsteps, 0.70 A, about stock's current ([../borrowed.md](../borrowed.md)) |
+| (none: stock's toolhead firmware sets the extruder's TMC2209 up itself) | `[tmc2209 extruder]` in `probe-kiln.cfg`, so only with Kiln's toolhead firmware | UART PB11/PB10, address 0; 16 microsteps, 0.70 A, about stock's current ([borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md)) |
 | `[led chamber_led]` PB5 | `[led chamber_led]` (Pro file), the same name as stock and the AD5X | Off at start, as the AD5X's (HelixScreen's "LED on at start" turns it on), off on a shutdown |
 | Doors, docks (`gcode_button`) | Same pins; doors in the Pro file | Names `dock_t0`-`dock_t3`, `grip_t0`-`grip_t3` (the tool's 0-based index), `door_front`, `door_top`; `creator5_toolchange` reads the docks. The doors call `_KILN_DOOR` (`klipper/common/kiln-macros.cfg`): during a print an opened door shows a notice on the screen and beeps once; pressed is shut on both switches (checked on one Creator 5 Pro, 2026-12-19) |
 | `[filament_switch_sensor fd_exN]`, `[filament_motion_sensor fm_exN]` | Same pins, all following `extruder` | Names `filament_tN`, `motion_tN`; `runout_gcode` pauses on the mounted tool's runout or clog ([Runout and clog](#runout-and-clog)); a stopped wheel paused a print on the printer (2026-12-24), a runout is untested there. A tool's distance without a pulse (`detection_length`, 50 mm) carries over from one visit to the next, so a stopped spool is seen with short visits too |
@@ -611,7 +611,7 @@ that, `enable: False` keeps the changes off. `auto` ran once on a Creator 5 Pro 
 owner's (December 29, 2026: the guided run, then a four-color print), and in kiln-sim.
 
 What it publishes (field names as HelixScreen, Mainsail and Fluidd read klipper-toolchanger's;
-an interface fact in [../borrowed.md](../borrowed.md)):
+an interface fact in [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md)):
 
 | Object | Fields |
 |---|---|
@@ -982,7 +982,7 @@ stepper attached); the differences are the tool offsets and the probe's X/Y offs
 the carriage, homes Z on the bare bed, then measures the pin, then T0 (always: the offsets are
 T0's) and each tool in `TOOLS=`, then runs `TOOL_ALIGN_RESULTS` and `TOOL_ALIGN_SAVE`. It refuses
 while a nozzle heats, and waits for every nozzle to cool below 50 °C (`variable_max_temp`). The
-setup wizard's tool offsets step runs it as its bed sensor way ([setup-wizard.md](../setup-wizard.md)),
+setup wizard's tool offsets step runs it as its bed sensor way ([setup-wizard.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/setup-wizard.md)),
 with an offer to heat each nozzle for cleaning first (`_KILN_NOZZLE_CLEAN_HEAT`) and
 `_KILN_BOWL_DONE` after (plate back on, Z homed again on it).
 
@@ -1055,7 +1055,7 @@ anything heats or moves.
 ### Hotend temperatures: `kiln_tools`
 
 The multi-tool temperatures are Kiln's shared `[kiln_tools]`
-(`klipper/common/extras/kiln_tools.py`, [layers.md](../layers.md#capabilities)), which any
+(`klipper/common/extras/kiln_tools.py`, [layers.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/layers.md#capabilities)), which any
 printer with more than one hotend can load. The Creator 5's `print.cfg` names its four hotends;
 which tool is on the carriage comes from `creator5_toolchange`'s `toolchanger` object (the
 dock and grip switches), and two properties come from the device description
@@ -1731,7 +1731,7 @@ minutes of the same moves: no stall.
   hotend thermistors' range** (2026-12-10: a hotend thermistor as a `temperature_sensor` with
   `max_temp: 5` read 26 C for minutes, no shutdown; the same on the main board's bed thermistor,
   Kiln's firmware: "ADC out of range" at once). Why, from its image (binary-derived,
-  [../borrowed.md](../borrowed.md) "Facts"): Flashforge replaced Klipper's ADC driver with DMA
+  [borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md) "Facts"): Flashforge replaced Klipper's ADC driver with DMA
   sampling of five channels (each read the mean of the last 10), and Klipper's range check is
   skipped for exactly the four hotend thermistor pins (PC0, PA4, PA5, PA7; any other ADC pin is
   still checked). In its place a 100 ms timer shuts the board down ("ADC out of range") when a

@@ -1,14 +1,14 @@
 # Creator 5 bring-up
 
 How the Kiln OS kernel is tested on a Creator 5 before anything is installed. It follows the
-AD5X's first boots ([../../kernel-ingenic66/chainload/README.md](../../kernel-ingenic66/chainload/README.md)):
+AD5X's first boots ([../../kernel-ingenic66/chainload/README.md](https://github.com/kilnos-labs/kiln-x2600/blob/main/kiln-os/kernel-ingenic66/chainload/README.md)):
 the stock system starts Kiln's 6.6 kernel from RAM with chainload, nothing is written to the eMMC,
 and a power cycle brings stock back.
 
 ## Safety
 
 - **No motors, no heaters.** The bring-up kernel's device tree
-  ([../../kernel-ingenic66/creator5.dts](../../kernel-ingenic66/creator5.dts)) has the serial
+  ([../../kernel-ingenic66/creator5.dts](../../kiln-os/kernel-ingenic66/creator5.dts)) has the serial
   ports of the four MCUs and the RS-485 port switched off. Every motor and heater is behind one of
   those boards, so nothing running on the bring-up kernel can move or heat anything. Stock's
   Klipper is stopped before the jump; the boards switch their outputs off when the host goes away.
@@ -21,7 +21,7 @@ and a power cycle brings stock back.
   the same on purpose.
 - The eMMC was backed up first ([emmc-layout.md](emmc-layout.md), "The backup").
 - **The main board doesn't recover by itself.** Published analysis of the stock GD32 firmware
-  ([../borrowed.md](../borrowed.md), "Facts") says it never starts its watchdog, its fault
+  ([borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md), "Facts") says it never starts its watchdog, its fault
   handlers loop forever, and it has no shutdown handler for the motor control. A hung main board
   keeps any enabled motor energized and its heater outputs (bed PD2, chamber PE13) at their last
   level until NRST or a power cycle; nothing the host sends can recover it. A motor gets current
@@ -31,7 +31,7 @@ and a power cycle brings stock back.
 
 ## The pieces
 
-All under [../../kernel-ingenic66/](../../kernel-ingenic66/):
+All under [../../kernel-ingenic66/](https://github.com/kilnos-labs/kiln-x2600/tree/main/kiln-os/kernel-ingenic66):
 
 | File | What |
 |---|---|
@@ -165,7 +165,7 @@ first (the first 218 MiB, GPT to `ota`, identical to the printer).
   that is understood.
 
   **Open question: hang or shutdown?** Published analysis of the stock firmware
-  ([../borrowed.md](../borrowed.md), "Facts") finds the documented out-of-range path to be
+  ([borrowed.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/borrowed.md), "Facts") finds the documented out-of-range path to be
   upstream Klipper's: a normal `ADC out of range` shutdown. The `GDMainboard close=…
   Close_num=… Temp_waketime=…` message is a late-timer diagnostic (the caller, the time and the
   attempted wake time of the last "Timer too close") that the main board sends before every
