@@ -74,6 +74,12 @@ import math
 TOOLS = 4
 # A nozzle below this (C) doesn't ooze and touches the bowl safely
 COLD = 50
+# Where the carriage waits while somebody reaches in (X, Y): its beam stands
+# in front of all four docks and as high as the tools' tops, so it goes to the
+# side away from them. And how low the bed is for the plate to come off and go
+# on with ease (the printer's owner, 2027-01-01)
+ROOM_XY = (60., 200.)
+PLATE_Z = 150.
 
 INSPECT = (
     "The four tools are T0 to T3, T0 nearest the door.",
@@ -100,6 +106,10 @@ TIPS = (
 TIP = (
     "Look at it from below. It is cold now: pick off any bead or thread on"
     " the tip or its sides.",) + TIPS[1:]
+HANDS_OUT = (
+    "The printer homes, then lowers the bed and moves the carriage away from"
+    " the docks, so that the build plate comes off easily.",
+    "Nothing may lie on the bed. Keep your hands out.")
 PLATE_OFF = (
     "Take the build plate off: the thin sheet you print on. Magnets hold it,"
     " so lift it at one corner. Under it, near the back left, is the"
@@ -247,9 +257,11 @@ class Creator5Carriage:
         self._tools_cold()
         self._stay_awake()
         try:
+            self._room()
             self._inspect()
             self._docked()
             self._cool()
+            self._room(plate=True)
             s.run_gcode("M84")
             s.ask("Check the carriage", HANDS,
                   [("It moves freely", "ok", "primary"),
@@ -301,10 +313,21 @@ class Creator5Carriage:
         else:
             self.marks[n] = what
 
+    def _room(self, plate=False, run=None):
+        """Room for somebody's hands: the carriage away from the docks; for
+        the plate the bed low too. Only down, and only what is homed moves"""
+        homed = self._status('toolhead')['homed_axes']
+        if 'x' not in homed or 'y' not in homed or self.printer.lookup_object(
+                'creator5_toolchange').mounted() != -1:
+            return
+        (run or self.setup.run_gcode)(
+            "_KILN_BED_CLEAR Z=%g\n_KILN_LEAVE_PURGE\nG90\n"
+            "G1 X%g Y%g F6000\nM400"
+            % ((PLATE_Z if plate else 10.,) + ROOM_XY))
+
     def _plate_back(self):
         s = self.setup
-        # Room to lay the plate on
-        s.run_gcode("_KILN_BED_CLEAR Z=60\nM400")
+        self._room(plate=True)
         s.ask("Build plate on", PLATE_ON,
               [("The plate is back on", "ok", "primary")])
         self._home_on_plate()
@@ -534,6 +557,7 @@ class Creator5Carriage:
         measure(), the plate on"""
         s = self.setup
         try:
+            self._room()
             if s.ask("Are the nozzles clean?", [
                     "The four toolheads, T0 to T3, hang in their docks on the"
                     " right, T0 nearest the door. Look at each nozzle, the"
@@ -549,6 +573,13 @@ class Creator5Carriage:
             self._stay_awake()
             self._cool()
             self._cold()
+            if any(a not in self._status('toolhead')['homed_axes']
+                   for a in "xyz"):
+                s.ask("Hands out", HANDS_OUT,
+                      [("My hands are out", "ok", "primary")])
+                s.status("Homing", progress=.05, action="homing")
+                s.run_gcode("G28")
+            self._room(plate=True)
             s.ask("Build plate off", PLATE_OFF,
                   [("The plate is off", "ok", "primary")])
             self._pin(correct=True)
@@ -656,6 +687,7 @@ class Creator5Carriage:
         heated only while its dock says it is out, and goes back with its
         heater off. Returns the tools cleaned"""
         s, cleaned = self.setup, []
+        self._room()
         s.run_gcode("M84")
         if tools is None:
             self._mark(None, '')
@@ -714,6 +746,7 @@ class Creator5Carriage:
         # Every tool's heater: the hand reaches in beside the others too
         for t in range(TOOLS):
             s.run_gcode("KILN_TOOL_TEMP T=%d S=0" % (t,))
+        self._room()
         s.run_gcode("M84")
         mats = self.printer.lookup_object('kiln_materials', None)
         old = self._clean_at(n)
@@ -737,6 +770,7 @@ class Creator5Carriage:
                 break
             s.run_gcode("KILN_TOOL_TEMP T=%d S=0" % (n,))
             self._docked()
+            self._room()
             s.run_gcode("M84")
             self._take_off(n)
         self._mark(n, 'done')
@@ -1268,6 +1302,10 @@ class Creator5Carriage:
             self.printer.lookup_object(
                 'creator5_toolchange').trial_shift = None
         if self.plate_off:
+            try:        # (the height is the bare bed's, still good for this)
+                self._room(True, self.setup._gcode_raw)
+            except self.printer.command_error:
+                logging.exception("creator5_carriage: no room for the plate")
             kin = self.printer.lookup_object('toolhead').get_kinematics()
             kin.clear_homing_state("z")
             self.plate_off = False

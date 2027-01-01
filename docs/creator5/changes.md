@@ -7,6 +7,8 @@ v1.3.1-rc8 are in `CHANGELOG.md`.
 
 ## Unreleased
 
+- **room for your hands in the calibrations.** Before a question that has you look at, clean or take off a toolhead, the carriage moves away from the docks, and the bed goes down to Z 150 before the build plate comes off or goes on, also after an Abort. Before, the arm stood in front of the docks and the bed was up at Z 10 to 60.
+
 - **the front door and the lid each have their own setting** (Creator 5 Pro): nothing, a message and a beep (as before), pause the print (parked, or in place), or stop the printer. On the screen: Settings > Safety & Alerts. In the console: `KILN_DOORS DOOR=door_front|door_top ACTION=none|beep|pause|hold|stop`, saved.
   - Pause: the print parks, and nothing moves until it is shut. Filament can still be changed.
   - Pause in place (`hold`): the head stays where the print stopped, its hot nozzle on the part. Filament can't be changed there.

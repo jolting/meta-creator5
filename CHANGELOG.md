@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Room for your hands in the calibrations:** the arm moves away from the docks before you look at or clean a nozzle, and the bed goes well down before the build plate comes off or goes on.
 - **The front door and the lid each have their own setting** (Creator 5 Pro): nothing, a message and a beep (as before), pause the print, pause in place, or stop the printer. On the screen: Settings > Safety & Alerts. It runs in the printer's software and is no substitute for a protective device.
 - **Stop is heard at once in calibrations** started on the screen, and a tool's filament set there reaches Kiln.
 - **A print whose second layer is cooler** prints every tool at that temperature.
