@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The front door and the lid each have their own setting** (Creator 5 Pro): nothing, a message and a beep (as before), pause the print, pause in place, or stop the printer. On the screen: Settings > Safety & Alerts. It runs in the printer's software and is no substitute for a protective device.
+- **Stop is heard at once in calibrations** started on the screen, and a tool's filament set there reaches Kiln.
+- **A print whose second layer is cooler** prints every tool at that temperature.
+- **RESUME after one that failed on its way** purges at the purge spot. Before, it could purge over the part.
+- **The install stick works after a return to Flashforge firmware**, also when Flashforge's own update came in between.
 - **Measure the nozzle heights again if you set them with "Bed sensor" in the setup.** That way saved every nozzle 0.085 mm too low. It's fixed, but the heights already saved stay as they are. The Calibration page's Nozzle heights was right.
 - **Abort works within seconds** in the bowl measurement and in Motor ripple. Both ran on to their end before, and the bowl's values were still saved.
 - **A print that uses a tool without a measured height is refused**, whichever tool it is. Only the first tool was checked.
