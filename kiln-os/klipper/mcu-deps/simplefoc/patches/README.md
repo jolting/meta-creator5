@@ -13,4 +13,4 @@ in the repository is MIT, and no GPL code is in these patches.
 - The patched files keep SimpleFOC's own license and notices.
 - SimpleFOC itself is fetched at the commits in `../simplefoc.pins` and never
   copied into this repository.
-- Details: [docs/creator5/simplefoc.md](../../../../docs/creator5/simplefoc.md).
+- Details: [docs/creator5/simplefoc.md](https://github.com/kilnos-labs/kiln-os/blob/main/docs/creator5/simplefoc.md).
