@@ -11,3 +11,4 @@
 - **Filament commands** heat to the material's temperature, not to what the tool was last heated to.
 - **The paper test can raise a nozzle height**, not only lower it.
 - **An install from the USB stick also installs the recovery system.** It saves Flashforge's system first. Without it a new owner had no way to update.
+- **Reboot, Shutdown and the service buttons work** on the touch screen and in Fluidd.
