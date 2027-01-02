@@ -1243,9 +1243,8 @@ stops moving. `PRINT_START` checks the switch of every tool the file uses.
 pause only for the paused tool, which stays on. Idle: the tool is picked up (cold, bed down,
 homing as needed), moved to the purge spot, heated, then 60 mm in at 5 mm/s and 20 mm purged,
 or 5 mm pushed and 60 mm out at 10 mm/s, or `MM` (default 20, 1-100) purged and 2 mm back;
-heater off after. With several tools named, the next one heats in its dock alongside the one
-being loaded (at most two hotends heating up at once, `[kiln_tools]`'s queue), so it is hot
-when its turn comes. The lengths are guesses to measure on the printer (`_KILN_FILAMENT`
+heater off after. With several tools named, each one heats only once it is at the purge spot, so
+nothing drips into its dock. The lengths are guesses to measure on the printer (`_KILN_FILAMENT`
 variables). After an unload the filament is only out of the tool's drive gears (the carriage's
 extruder motor is the only filament motor): a console line and a screen dialog tell the owner to
 pull it out of the tube by hand. Without a wiper set up (`NOZZLE_WIPER_SETUP`), a purged strand
@@ -1277,12 +1276,13 @@ in its plugin.cfg) and replaces the load macros (`docs/plugin-api.md`, "A plugin
 the filament").
 
 **Filament inserted.** Each `filament_t<n>` also has `insert_gcode: _KILN_FILAMENT_INSERTED
-TOOL=<n>` (Klipper runs it only when no print is running). Outside a print it is a console line
-(`ask_idle: 1` in the macro asks there too). During a pause, for the paused print's tool, it
-shows a dialog on the screen (Klipper's `action:prompt`, as `TOOL_RECOVER`'s): *Load and purge* (`LOAD_FILAMENT`), *Purge
+TOOL=<n>` (Klipper runs it only when no print is running). It shows a dialog on the screen
+(Klipper's `action:prompt`, as `TOOL_RECOVER`'s): *Load and purge* (`LOAD_FILAMENT`), *Purge
 only* (`PURGE_FILAMENT`, for filament already in the nozzle) or *Not now*. Nothing moves or
-heats until a button is pressed. A new spool put in between prints still needs
-`LOAD_FILAMENT`: a print start doesn't bring it all the way to the nozzle.
+heats until a button is pressed. A new spool needs the load: a print start doesn't bring it all
+the way to the nozzle. Outside a print it is one question for every tool filled since the last
+answer, and none while the setup wizard runs a step (`ask_idle: 0` in the macro: a console line
+only). During a pause it asks for the paused print's tool only.
 
 ### Tool changes in a print
 

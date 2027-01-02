@@ -1450,10 +1450,10 @@ check("UNLOAD_FILAMENT T=0,3: T0 (on), then T3 at its kept 250 (%s)" % err,
       and "KILN_TOOL_TEMP T=3 S=250.0 WAIT=1" in lines(s, 'KILN_TOOL_TEMP')
       and all(v == 0 for k, v in s.targets.items() if k != 'heater_bed'))
 kt = lines(s, 'KILN_TOOL_TEMP')
-check("UNLOAD_FILAMENT T=0,3: T3 heated in its dock while T0 heats, nothing"
+check("UNLOAD_FILAMENT T=0,3: T3 heats only at the purge spot, nothing"
       " else heated (%s)" % (kt,),
-      kt.index("KILN_TOOL_TEMP T=3 S=250.0")
-      < kt.index("KILN_TOOL_TEMP T=0 S=220.0 WAIT=1")
+      first_line(s, "KILN_TOOL_TEMP T=3 S=250.0")
+      > first_line(s, "SELECT_TOOL T=3")
       and not [ln for ln in kt if ln.startswith(("KILN_TOOL_TEMP T=1 S=",
                                                 "KILN_TOOL_TEMP T=2 S="))
                and not ln.endswith("S=0")])
@@ -1469,13 +1469,11 @@ s.homed = 'xyz'
 err = attempt(s, "LOAD_FILAMENT T=1,2,3")
 kt = lines(s, 'KILN_TOOL_TEMP')
 heats = [ln for ln in kt if not ln.endswith('S=0')]
-check("LOAD_FILAMENT T=1,2,3: each next tool heated with the current one,"
-      " the last tool alone, all off at the end (%s)" % (err,),
+check("LOAD_FILAMENT T=1,2,3: each heated alone, at the purge spot,"
+      " all off at the end (%s)" % (err,),
       err is None and heats == [
-          "KILN_TOOL_TEMP T=1 S=220.0", "KILN_TOOL_TEMP T=2 S=220.0",
-          "KILN_TOOL_TEMP T=1 S=220.0 WAIT=1",
-          "KILN_TOOL_TEMP T=2 S=220.0", "KILN_TOOL_TEMP T=3 S=220.0",
-          "KILN_TOOL_TEMP T=2 S=220.0 WAIT=1",
+          "KILN_TOOL_TEMP T=1 S=220.0", "KILN_TOOL_TEMP T=1 S=220.0 WAIT=1",
+          "KILN_TOOL_TEMP T=2 S=220.0", "KILN_TOOL_TEMP T=2 S=220.0 WAIT=1",
           "KILN_TOOL_TEMP T=3 S=220.0", "KILN_TOOL_TEMP T=3 S=220.0 WAIT=1"]
       and all(v == 0 for k, v in s.targets.items() if k != 'heater_bed'))
 check("LOAD_FILAMENT: no pull-it-out message",
@@ -2103,6 +2101,7 @@ for cmd, wiper, wipes in (("LOAD_FILAMENT T=0", PAD, True),
 
 # --- Filament inserted: asked about only for the paused print's tool --------
 for state, ps_tool, ask, asks in (('complete', -1, 0, False),
+                                  ('complete', -1, 1, True),
                                   ('standby', -1, 1, True),
                                   ('paused', 1, 0, True),
                                   ('paused', 2, 0, False),
@@ -2116,6 +2115,26 @@ for state, ps_tool, ask, asks in (('complete', -1, 0, False),
     check("T1 filament in, %s (print's tool %d), ask_idle %d: %s (%s)"
           % (state, ps_tool, ask, "asks" if asks else "no dialog", err),
           err is None and shown == asks)
+
+# As shipped it asks outside a print too, once for every tool filled since
+# the last answer
+s = Sim()
+s.state = 'complete'
+shown = lambda: [ln for ln, c, p in s.log if "prompt_begin" in ln or "RUN=LOAD" in ln]
+err = (attempt(s, "_KILN_FILAMENT_INSERTED TOOL=2")
+       or attempt(s, "_KILN_FILAMENT_INSERTED TOOL=0"))
+check("T2's filament in, then T0's: one question for both (%s)" % (err,),
+      err is None and "T0, T2: filament inserted" in shown()[-2]
+      and "T=0,2|primary" in shown()[-1])
+err = attempt(s, "_KILN_FILAMENT_PROMPT")
+err = err or attempt(s, "_KILN_FILAMENT_INSERTED TOOL=1")
+check("answered 'Not now', then T1's: asks about T1 only (%s)" % (err,),
+      err is None and "T1: filament inserted" in shown()[-2]
+      and "T=1|primary" in shown()[-1])
+err = attempt(s, "_KILN_FILAMENT_PROMPT RUN=LOAD_FILAMENT T=0,2")
+check("'Load and purge' loads both, and the heaters are off after (%s)"
+      % (err,), err is None and not any(s.targets[h] for h in s.targets
+                                        if h.startswith('extruder')))
 
 # --- The travel speed ([kiln_travel]) ---------------------------------------
 def xy_feeds(sim):
