@@ -250,6 +250,7 @@ class Sim:
         p['exclude_object'] = {'objects': self.objects,
                                'current_object': self.in_object,
                                'excluded_objects': list(self.excluded)}
+        p['kiln_exclude'] = {'held': bool(self.held), 'object': self.back_to}
         p['print_stats'] = {'state': self.state}
         p['virtual_sdcard'] = {'is_active': self.sd is not None
                                and self.state == 'printing',
@@ -1349,11 +1350,13 @@ err = attempt(s, "_KILN_RUNOUT TOOL=1 SENSOR=filament_t1")
 check("not printing: nothing", err is None and not s.paused and not s.said)
 
 # --- A taller part already printed (a print by object) ---------------------
-def over_tower(script, top=40.):
-    """T1 prints low beside a finished part `top` mm tall; the lowest bed
-    Z of every X/Y move in script, less the height where T1's nozzle meets
-    the part's top"""
+def over_tower(script, top=40., at=None):
+    """T1 prints low (or at `at` mm) beside a finished part `top` mm tall;
+    the lowest bed Z of every X/Y move in script, less the height where T1's
+    nozzle meets the part's top"""
     s = printing_sim()
+    if at is not None:
+        s.pos['z'] = at + DROPS[1]
     s.macros['_KILN_PRINT_TOP']['variables'].update(z=top, on=1)
     s.tool_temps[2] = 220.
     low = []
@@ -1371,6 +1374,9 @@ for script in ("PAUSE", "_KILN_TOOL_CHANGE T=2", "PRINT_END", "CANCEL_PRINT"):
     s, err, clear = over_tower(script)
     check("%s beside a finished part 40 mm tall: crosses %.1f mm above it (%s)"
           % (script, clear, err), err is None and clear > 9.)
+s, err, clear = over_tower("_KILN_TOOL_CHANGE T=2", top=20., at=19.4)
+check("a tool change 0.6 mm below a finished part's top: crosses %.1f mm"
+      " above it (%s)" % (clear, err), err is None and clear > .9)
 s, err, clear = over_tower("PAUSE", top=4.8)
 check("PAUSE on the tallest part itself: 5 mm as before",
       err is None and "G1 Z9.8 F1200" in lines(s, 'G1'))
@@ -1387,6 +1393,14 @@ for script in ("_KILN_TOOL_CHANGE T=2", "PAUSE\nRESUME"):
     check("%s inside an excluded object: its moves count, then back in it"
           " (%s; %s)" % (script.replace('\n', ', '), err, inside),
           err is None and not inside and s.in_object == 'CUBE_B')
+
+# A change by hand that is refused in the pause never releases its hold
+s = printing_sim()
+s.in_object, s.excluded = 'CUBE_B', ['CUBE_B']
+err = attempt(s, "PAUSE\nKILN_EXCLUDE HOLD=change\nRESUME")
+check("RESUME after a tool change that was refused in the pause: back in the"
+      " excluded object, nothing held (%s; %s)" % (err, sorted(s.held)),
+      err is None and s.in_object == 'CUBE_B' and not s.held)
 
 # --- RESUME: the sensor, the motors, TEMP= ---------------------------------
 s = printing_sim()
